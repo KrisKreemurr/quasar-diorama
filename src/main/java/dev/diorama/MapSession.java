@@ -107,6 +107,11 @@ public final class MapSession {
 
 	/** Stops filling in from the save, then saves and closes the map. */
 	private void end() {
+		this.end(true);
+	}
+
+	/** {@code wait} false: a dimension change inside the world; the saves finish in the background. */
+	private void end(boolean wait) {
 		if (this.savedChunks != null) {
 			this.savedChunks.stop();
 		}
@@ -115,7 +120,7 @@ public final class MapSession {
 			this.seenBiomes.close();
 		}
 		this.crafts.close(this.ticks);
-		this.map.close();
+		this.map.close(wait);
 	}
 
 	/** The folder of the dimension's map in use ({@link Maps}), or null outside a world. */
@@ -240,7 +245,8 @@ public final class MapSession {
 	 */
 	private static @Nullable MapSession forLevel(@Nullable ClientLevel level) {
 		if (current != null && current.level != level) {
-			current.end();
+			// Quasar: still in the world (a portal or dimension change): don't hold the game up saving
+			current.end(level == null);
 			current = null;
 		}
 		if (level != null && ServerRules.mapOff(level.dimension().identifier().toString())) {
@@ -668,15 +674,26 @@ public final class MapSession {
 
 	private @Nullable BlockPos lastSightOrigin;
 	private int sightCooldown;
+	private int sightSince = Integer.MAX_VALUE / 2;
+	private static final int SIGHT_MIN_TICKS = 5;
 	private @Nullable CaveSight sight;
 
 	/** Marks the blocks the player can see (see {@link CaveSight}) when their eyes move to a new block. */
 	private void updateSight(Entity viewer) {
 		BlockLooks looks = BlockLooks.get();
 		BlockPos eye = BlockPos.containing(viewer.getEyePosition());
-		if (looks == null || eye.equals(this.lastSightOrigin) && this.sightCooldown-- > 0) {
+		this.sightCooldown--;
+		this.sightSince++;
+		if (looks == null || eye.equals(this.lastSightOrigin) && this.sightCooldown > 0) {
 			return;
 		}
+		// Quasar: one spread visits up to 60,000 blocks on the render thread, and moving puts the eyes in a new block
+		// almost every tick (in the Nether, all one cave, every spread hits the cap). Moving, spread at most every
+		// SIGHT_MIN_TICKS; what's revealed is the same, a fifth of a second later.
+		if (this.sightSince < SIGHT_MIN_TICKS) {
+			return;
+		}
+		this.sightSince = 0;
 		this.lastSightOrigin = eye;
 		this.sightCooldown = 40;
 		if (this.sight == null) {

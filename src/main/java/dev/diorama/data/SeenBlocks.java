@@ -124,7 +124,15 @@ public final class SeenBlocks {
 	 * reopened before the write lands would read the older file and later save over this one.
 	 */
 	public void close(Path file) {
+		this.close(file, true);
+	}
+
+	/** Saves and closes; with {@code wait} false the save is queued on the disk thread and not waited for. */
+	public void close(Path file, boolean wait) {
 		Future<?> last = DISK.submit(() -> this.writeIfChanged(file));
+		if (!wait) {
+			return;
+		}
 		boolean interrupted = false;
 		while (true) {
 			try {

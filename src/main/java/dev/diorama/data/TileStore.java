@@ -817,6 +817,15 @@ public final class TileStore {
 
 	/** Writes everything pending and waits until it's on disk. Call when leaving the world. */
 	public void close() {
+		this.close(true);
+	}
+
+	/**
+	 * Saves what's left and closes. With {@code wait} false (Quasar: a dimension change) the save runs on the writer
+	 * thread without the caller waiting for it; the writer is one thread, so a store opened on the same folder later
+	 * queues behind it.
+	 */
+	public void close(boolean wait) {
 		if (this.closed) {
 			return;
 		}
@@ -847,6 +856,9 @@ public final class TileStore {
 				this.cache.clear();
 			}
 		});
+		if (!wait) {
+			return;
+		}
 		try {
 			flush.get();
 		} catch (ExecutionException e) {

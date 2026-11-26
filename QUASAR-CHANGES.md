@@ -4,3 +4,10 @@ Fork of Diorama (MIT, Dara Adedeji) for the Quasar MC modpack (Minecraft 26.3, N
 Only the `26.3-neoforge` target is built (CI: `.github/workflows/build.yml`, artifact `quasar-diorama-26.3`).
 
 - 2026-11-26: fork set up; jar renamed `QuasarDiorama-*` (mod id unchanged, `diorama`).
+- 2026-11-26: no freeze when changing dimension. `MapSession.forLevel` ends the old session with `end(false)` while
+  still in a world: `MapLevel.close(false)` keeps finished bakes without waiting for running ones (was up to 3 s),
+  and `TileStore.close(false)` / `SeenBlocks.close(file, false)` queue their saves on the writer/disk thread
+  without waiting (profile: ~1 s at 0 FPS on every portal crossing). Quitting the world still waits.
+- 2026-11-26: cave sight spreads at most every 5 ticks while moving (`SIGHT_MIN_TICKS`). One spread visits up to
+  60,000 blocks on the render thread and moving changes the eye block almost every tick; in the Nether
+  (`hasCeiling`, always "underground") it was ~14% of render-thread time.

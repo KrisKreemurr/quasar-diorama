@@ -1669,24 +1669,33 @@ public final class MapLevel implements ChunkSource {
 	}
 
 	public void close() {
+		this.close(true);
+	}
+
+	/**
+	 * Saves and closes the map. With {@code wait} false (Quasar: changing dimension while staying in the world) it
+	 * keeps the bakes already finished but doesn't wait for running ones, and the tile and fog-of-war saves finish
+	 * in the background: waiting froze the game for about a second on every portal crossing.
+	 */
+	public void close(boolean wait) {
 		if (this.closed) {
 			return;
 		}
 		if (this.store != null && !this.savedOnly) {
-			this.saveLastBakes(this.store);
+			this.saveLastBakes(this.store, wait ? 3000 : 0);
 		}
 		this.closed = true;
 		if (this.store != null) {
-			this.store.close();
+			this.store.close(wait);
 		}
 		if (this.roofStore != null) {
-			this.roofStore.close();
+			this.roofStore.close(wait);
 		}
 		if (this.memory != null) {
 			this.memory.close();
 		}
 		if (this.folder != null && !this.savedOnly) {
-			this.seen.close(this.folder.resolve("seen.bin"));
+			this.seen.close(this.folder.resolve("seen.bin"), wait);
 		}
 		for (MapTile tile : this.tiles.values()) {
 			tile.close();
@@ -1700,8 +1709,8 @@ public final class MapLevel implements ChunkSource {
 	 * Saves the bakes that are kept and finished since the last update, waiting a moment for the ones still
 	 * running: they hold the latest look of their tiles.
 	 */
-	private void saveLastBakes(TileStore store) {
-		long deadline = System.currentTimeMillis() + 3000;
+	private void saveLastBakes(TileStore store, long waitMs) {
+		long deadline = System.currentTimeMillis() + waitMs;
 		while (true) {
 			// GPU bakes need frames this wait holds up: trace those tiles instead, including ones
 			// whose mesh a baker thread finishes while it waits.
