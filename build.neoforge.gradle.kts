@@ -8,7 +8,7 @@ plugins {
 // a player it is the NeoForge one, and for which Minecraft versions.
 version = "${property("mod_version")}+neoforge-${findProperty("minecraft_label") ?: sc.current.version}"
 group = property("mod_group") as String
-base.archivesName = "diorama"
+base.archivesName = "QuasarDiorama" // Quasar MC fork: own jar name so the updater can tell it apart
 
 // The client game tests run on src/gameshim, the test-only stand-in for Fabric's client game test
 // API that the Fabric jars before 1.21.4 use too. Neither goes in the release jar.
