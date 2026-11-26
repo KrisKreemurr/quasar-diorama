@@ -120,6 +120,25 @@ final class DepthGauge {
 		return new float[] {this.x0 + WIDTH / 2.0F, this.bandY};
 	}
 
+	private float[] rectXyz = new float[64 * 12];
+	private int[] rectColors = new int[64];
+
+	/** Appends an axis-aligned rectangle (corners as fill() draws them) to the batch; returns the new count. */
+	private int addRect(int quads, int x0, int y0, int x1, int y1, int argb) {
+		if (quads == this.rectColors.length) {
+			this.rectColors = java.util.Arrays.copyOf(this.rectColors, quads * 2);
+			this.rectXyz = java.util.Arrays.copyOf(this.rectXyz, quads * 2 * 12);
+		}
+		float[] v = this.rectXyz;
+		int i = quads * 12;
+		v[i] = x0; v[i + 1] = y0; v[i + 2] = 0;
+		v[i + 3] = x0; v[i + 4] = y1; v[i + 5] = 0;
+		v[i + 6] = x1; v[i + 7] = y1; v[i + 8] = 0;
+		v[i + 9] = x1; v[i + 10] = y0; v[i + 11] = 0;
+		this.rectColors[quads] = argb;
+		return quads + 1;
+	}
+
 	/** Screen height of world height {@code wy}. */
 	private double screenY(double wy) {
 		double span = this.bottom - (this.top + HEAD);
@@ -148,6 +167,9 @@ final class DepthGauge {
 		int stripWidth = WIDTH / STRIPS;
 		int runStart = ground;
 		int runBlock = this.blockAt(ground);
+		// Quasar: the column's rectangles go in as one GUI element. One fill() each (hundreds in a varied column, like
+		// the Nether's) made the GUI's layering search compare every new one with all before it: ~7% of the frame.
+		int quads = 0;
 		for (int row = ground + 1; row <= this.bottom; row++) {
 			int block = row < this.bottom ? this.blockAt(row) : Integer.MIN_VALUE;
 			if (block == runBlock) {
@@ -156,11 +178,15 @@ final class DepthGauge {
 			int index = runBlock - this.columnBottom;
 			if (index >= 0 && index < this.colours.length / STRIPS) {
 				for (int s = 0; s < STRIPS; s++) {
-					graphics.fill(this.x0 + s * stripWidth, runStart, this.x0 + (s + 1) * stripWidth, row, this.colours[index * STRIPS + s]);
+					quads = this.addRect(quads, this.x0 + s * stripWidth, runStart, this.x0 + (s + 1) * stripWidth, row,
+						this.colours[index * STRIPS + s]);
 				}
 			}
 			runStart = row;
 			runBlock = block;
+		}
+		if (quads > 0) {
+			dev.diorama.render.gpu.MapCanvas.of(graphics).solids(this.rectXyz, this.rectColors, quads);
 		}
 		graphics.fill(x1, ground - 2, x1 + 4, this.bottom, 0x90000000);
 

@@ -11,3 +11,6 @@ Only the `26.3-neoforge` target is built (CI: `.github/workflows/build.yml`, art
 - 2026-11-26: cave sight spreads at most every 5 ticks while moving (`SIGHT_MIN_TICKS`). One spread visits up to
   60,000 blocks on the render thread and moving changes the eye block almost every tick; in the Nether
   (`hasCeiling`, always "underground") it was ~14% of render-thread time.
+- 2026-11-26: map screen depth gauge draws its block column as one `QuadsElement` (via `MapCanvas.solids`) instead
+  of one `fill()` per run and strip; vanilla's `GuiRenderState.addGuiElement` intersection search made hundreds
+  of fills quadratic (~7% of the frame with the map open in the Nether).
