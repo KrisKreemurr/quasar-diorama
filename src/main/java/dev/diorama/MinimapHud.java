@@ -123,6 +123,7 @@ public final class MinimapHud implements HudElement {
 			// people open it to read. An addon can hide it for a while (Hud.hide in Diorama's API).
 			// A hold picks up afresh when it's drawn again, rather than having run out meanwhile.
 			this.holdStart = -1;
+			dev.diorama.render.RadarCache.clear();
 			return;
 		}
 		// The enlarge key shows it bigger, growing away from the edges it's placed by.
@@ -271,14 +272,27 @@ public final class MinimapHud implements HudElement {
 		graphics.disableScissor();
 		// Over the map, since a resource pack's frame can reach in over its edge, and under what's marked on it.
 		MinimapFrames.draw(graphics, settings.minimapFrame, round, x, y, size);
-		List<Radar.Blip> blips = ServerRules.radarAllowed() && settings.radarOnMinimap ? Radar.collect(view, partialTick, false) : List.of();
-		Radar.draw(graphics, view, blips, false, false);
+		// Quasar MC: the radar at a capped rate (RadarCache); a change of place, size, turn, layer or GUI size redraws at once
+		boolean radarOn = ServerRules.radarAllowed() && settings.radarOnMinimap;
+		long radarKey = (((long) x * 31 + y) * 31 + size) * 31 + Float.floatToIntBits(turn);
+		radarKey = (radarKey * 31 + layer) * 31 + graphics.guiWidth() * 4099L + graphics.guiHeight();
+		boolean radarFresh = !radarOn || dev.diorama.render.RadarCache.refresh(settings.minimapRadarFps, radarKey);
+		List<Radar.Blip> blips = radarOn && radarFresh ? Radar.collect(view, partialTick, false) : List.of();
+		if (radarOn) {
+			dev.diorama.render.RadarCache.pass(0, radarFresh, () -> Radar.draw(graphics, view, blips, false, false));
+		} else {
+			Radar.draw(graphics, view, blips, false, false);
+		}
 		WaypointStore store = WaypointStore.get();
 		if (store != null && settings.waypointsOnMap) {
 			List<Waypoint> near = store.shownIn(mc.level.dimension().identifier().toString()).stream().filter(w -> WaypointStore.isNear(w, viewer)).toList();
 			WaypointOverlay.draw(graphics, view, WaypointOverlay.layout(view, near, false), false, null);
 		}
-		Radar.draw(graphics, view, blips, false, true);
+		if (radarOn) {
+			dev.diorama.render.RadarCache.pass(1, radarFresh, () -> Radar.draw(graphics, view, blips, false, true));
+		} else {
+			Radar.draw(graphics, view, blips, false, true);
+		}
 		// On a minimap that turns, the arrow points up the screen, which is north on the map's picture.
 		Markers.player(graphics, x + size / 2.0F, y + size / 2.0F, settings.minimapLockNorth ? yaw : 180, 5 * settings.arrowScale());
 		if (settings.compass) {

@@ -151,6 +151,11 @@ public final class SettingsScreen extends Screen {
 		// Side by side, so the tab stays short enough for a small screen.
 		radar.lastTwoSideBySide();
 		radar.choice("player_names", Settings.NameTags.values(), () -> s.playerNames, v -> s.playerNames = v);
+		// Quasar MC: the minimap radar's redraw rate, beside the player names so the tab doesn't grow
+		int[] radarFps = Settings.RADAR_FPS;
+		radar.slider("radar_refresh", Math.max(0, indexOf(radarFps, s.minimapRadarFps)), radarFps.length, i -> s.minimapRadarFps = radarFps[i],
+			i -> radarFps[i] == 0 ? Component.translatable("diorama.settings.radar_refresh.every_frame") : Component.literal(radarFps[i] + "/s"));
+		radar.lastTwoSideBySide();
 		int[] ranges = Settings.RANGES;
 		radar.slider("range", indexOf(ranges, s.radarRange), ranges.length, i -> s.radarRange = ranges[i], i -> Component.literal(ranges[i] + " m"));
 		radar.open("radar_categories", RadarCategoriesScreen.summary(), () -> this.minecraft.gui.setScreen(new RadarCategoriesScreen(this)));

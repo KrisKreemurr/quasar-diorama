@@ -14,3 +14,9 @@ Only the `26.3-neoforge` target is built (CI: `.github/workflows/build.yml`, art
 - 2026-11-26: map screen depth gauge draws its block column as one `QuadsElement` (via `MapCanvas.solids`) instead
   of one `fill()` per run and strip; vanilla's `GuiRenderState.addGuiElement` intersection search made hundreds
   of fills quadratic (~7% of the frame with the map open in the Nether).
+
+## Minimap radar refresh rate (radar-cache-1)
+Settings → Radar → "Minimap radar refresh": Every frame / 120 / 60 (default) / 30 / 15 per second. The radar
+(mob/player icons, item pictures, names) is drawn and recorded on refresh frames; in between, the recorded GUI
+pieces are handed in again (`RadarCache`, `GuiRenderStateRecorderMixin`). The map tiles still draw every frame,
+and moving, resizing, turning or changing layer redraws at once. JFR before: radar ≈ 7.5 % of the render thread.

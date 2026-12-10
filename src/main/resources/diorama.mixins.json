@@ -17,6 +17,7 @@
 		"EffectIconsMixin",
 		"FtbChunksUpdateMixin",
 		"GameRendererMixin",
+		"GuiRenderStateRecorderMixin",
 		"LevelChunkMixin",
 		"PufferfishRendererAccessor",
 		"RealmsServerMixin",

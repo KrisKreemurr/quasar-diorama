@@ -122,6 +122,12 @@ public final class Settings {
 
 	/** Which maps show the radar at all; what it shows is the same on both. */
 	public boolean radarOnMinimap = true;
+	/**
+	 * Quasar MC: how often the minimap's radar (icons, heads, names) is redrawn, per second; 0 = every frame. In
+	 * between, the last drawn icons are shown again. The map under it still draws every frame.
+	 */
+	public int minimapRadarFps = 60;
+	public static final int[] RADAR_FPS = {0, 120, 60, 30, 15};
 	public boolean radarOnMap = true;
 	public boolean radarPlayers = true;
 	public boolean radarHostile = true;
