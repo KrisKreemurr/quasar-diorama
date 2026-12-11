@@ -25,3 +25,11 @@ and moving, resizing, turning or changing layer redraws at once. JFR before: rad
 - Radar refresh default 20/s (the game's tick rate); steps Every frame / 120 / 60 / 30 / 20 / 15 / 10 / 5 / 2.
 - "Minimap static" (Radar tab): noise over the map, default 20 %, flickers at the radar refresh rate
   (`MinimapNoise`, one premade 256² texture at a random offset; one quad square, 3-px rows round).
+
+## Minimap as one picture (minimap-texture-1)
+With "Whole minimap at radar rate" on, refresh frames also paint the minimap into a window-sized texture
+(`MinimapTexture`: a private `GuiRenderer` whose draws `GuiRendererTargetMixin` points at the texture, run at the
+start of the game's GUI render). Frames in between add one premultiplied blit of the minimap's area instead of
+replaying its pieces, which still cost the GUI's layering/sort/mesh every frame (JFR 2026-12-11: minimap ≈ 8 % of the
+render thread at ~500 FPS). Falls back to replaying if a recording holds a picture-in-picture piece or the texture
+fails.

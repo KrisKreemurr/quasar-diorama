@@ -18,6 +18,7 @@
 		"FtbChunksUpdateMixin",
 		"GameRendererMixin",
 		"GuiRenderStateRecorderMixin",
+		"GuiRendererTargetMixin",
 		"LevelChunkMixin",
 		"PufferfishRendererAccessor",
 		"RealmsServerMixin",

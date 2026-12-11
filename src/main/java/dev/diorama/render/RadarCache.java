@@ -18,9 +18,14 @@ import net.minecraft.client.renderer.state.gui.pip.PictureInPictureRenderState;
 public final class RadarCache {
 	private RadarCache() {}
 
-	private enum Kind { ELEMENT, TEXT, ITEM, BLIT, GLYPH, PIP }
+	enum Kind { ELEMENT, TEXT, ITEM, BLIT, GLYPH, PIP }
 
-	private record Op(Kind kind, GuiRenderState target, Object state) {}
+	record Op(Kind kind, GuiRenderState target, Object state) {
+		/** Where this piece lands on screen (GUI pixels, after its scissor), or null if it doesn't say. */
+		net.minecraft.client.gui.navigation.ScreenRectangle bounds() {
+			return state instanceof net.minecraft.client.renderer.state.gui.ScreenArea a ? a.bounds() : null;
+		}
+	}
 
 	/** The recording in progress, or null. Set while a radar pass draws on a refresh frame. */
 	public static List<Op> recording;
@@ -58,8 +63,17 @@ public final class RadarCache {
 				recording = null;
 				radarPassesOn = true;
 			}
+			//? if >=26.3
+			MinimapTexture.capture(WHOLE);
 			return wholeResult;
 		}
+		//? if >=26.3 {
+		if (MinimapTexture.ready() && !WHOLE.isEmpty()) {
+			// minimap-texture-1: one picture of the minimap instead of all its pieces
+			MinimapTexture.blit(WHOLE.get(0).target());
+			return wholeResult;
+		}
+		//?}
 		replay(WHOLE);
 		return wholeResult;
 	}
@@ -86,6 +100,8 @@ public final class RadarCache {
 		lastKey = Long.MIN_VALUE;
 		WHOLE.clear();
 		wholeResult = null;
+		//? if >=26.3
+		MinimapTexture.forget();
 		wholeKey = Long.MIN_VALUE;
 	}
 
@@ -111,15 +127,18 @@ public final class RadarCache {
 	}
 
 	private static void replay(List<Op> ops) {
-		for (Op op : ops) {
-			switch (op.kind()) {
-				case ELEMENT -> op.target().addGuiElement((GuiElementRenderState) op.state());
-				case TEXT -> op.target().addText((GuiTextRenderState) op.state());
-				case ITEM -> op.target().addItem((GuiItemRenderState) op.state());
-				case BLIT -> op.target().addBlitToCurrentLayer((net.minecraft.client.renderer.state.gui.BlitRenderState) op.state());
-				case GLYPH -> op.target().addGlyphToCurrentLayer((GuiElementRenderState) op.state());
-				case PIP -> op.target().addPicturesInPictureState((PictureInPictureRenderState) op.state());
-			}
+		for (Op op : ops) apply(op, op.target());
+	}
+
+	/** Hands one recorded piece to {@code to}. */
+	static void apply(Op op, GuiRenderState to) {
+		switch (op.kind()) {
+			case ELEMENT -> to.addGuiElement((GuiElementRenderState) op.state());
+			case TEXT -> to.addText((GuiTextRenderState) op.state());
+			case ITEM -> to.addItem((GuiItemRenderState) op.state());
+			case BLIT -> to.addBlitToCurrentLayer((net.minecraft.client.renderer.state.gui.BlitRenderState) op.state());
+			case GLYPH -> to.addGlyphToCurrentLayer((GuiElementRenderState) op.state());
+			case PIP -> to.addPicturesInPictureState((PictureInPictureRenderState) op.state());
 		}
 	}
 
