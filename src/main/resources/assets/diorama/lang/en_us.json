@@ -448,6 +448,8 @@
 	"diorama.settings.radar_refresh": "Minimap radar refresh",
 	"diorama.settings.radar_refresh.every_frame": "Every frame",
 	"diorama.settings.radar_refresh.tooltip": "How often the minimap's radar icons are redrawn, like a GPS updating its fix. In between, the last icons are shown again; the map itself still moves every frame. Lower is cheaper: at high frame rates the radar is one of the most expensive parts of the HUD.",
+	"diorama.settings.minimap_whole_refresh": "Whole minimap at refresh rate",
+	"diorama.settings.minimap_whole_refresh.tooltip": "Redraws the whole minimap (map, arrow, compass, text) at the radar refresh rate, like a cheap GPS screen: moving and turning step instead of gliding. A little cheaper. Off: only the radar icons are capped.",
 	"diorama.settings.minimap_noise": "Minimap static",
 	"diorama.settings.minimap_noise.tooltip": "Static over the minimap's map, like a cheap GPS screen. It flickers each time the radar refreshes. Costs next to nothing.",
 	"diorama.settings.icon_size": "Icon size",

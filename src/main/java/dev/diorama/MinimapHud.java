@@ -128,7 +128,19 @@ public final class MinimapHud implements HudElement {
 		}
 		// The enlarge key shows it bigger, growing away from the edges it's placed by.
 		int size = DioramaClient.minimapEnlarged() ? Math.round(settings.minimapSize * settings.minimapEnlarged / 100.0F) : settings.minimapSize;
-		int[] bounds = this.draw(graphics, partialTick, Anchor.of(settings), effectIcons ? effectCounts(mc.player) : NO_EFFECTS, bossBars, size);
+		int[] bounds;
+		if (settings.minimapWholeAtRefresh) {
+			// Quasar MC: the whole minimap at the radar refresh rate (RadarCache.whole); a change of size, place,
+			// effects, boss bars or GUI size redraws at once
+			Anchor anchor = Anchor.of(settings);
+			int[] effects = effectIcons ? effectCounts(mc.player) : NO_EFFECTS;
+			long key = ((((long) size * 31 + anchor.hashCode()) * 31 + java.util.Arrays.hashCode(effects)) * 31 + bossBars) * 31
+				+ graphics.guiWidth() * 4099L + graphics.guiHeight();
+			boolean fresh = dev.diorama.render.RadarCache.wholeRefresh(settings.minimapRadarFps, key);
+			bounds = dev.diorama.render.RadarCache.whole(fresh, () -> this.draw(graphics, partialTick, anchor, effects, bossBars, size));
+		} else {
+			bounds = this.draw(graphics, partialTick, Anchor.of(settings), effectIcons ? effectCounts(mc.player) : NO_EFFECTS, bossBars, size);
+		}
 		shown = new int[] {bounds[4], bounds[5], bounds[6], bounds[7]};
 	}
 

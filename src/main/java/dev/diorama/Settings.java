@@ -133,6 +133,11 @@ public final class Settings {
 	 * each time the radar refreshes.
 	 */
 	public int minimapNoise = 20;
+	/**
+	 * Quasar MC: the whole minimap (map, arrow, compass, text, radar) redrawn at the radar refresh rate, like a cheap
+	 * GPS screen: moving and turning step instead of gliding. Off: only the radar is capped, the map moves every frame.
+	 */
+	public boolean minimapWholeAtRefresh = false;
 	public static final int[] NOISE_LEVELS = {0, 10, 20, 35, 50, 75, 100};
 	public boolean radarOnMap = true;
 	public boolean radarPlayers = true;

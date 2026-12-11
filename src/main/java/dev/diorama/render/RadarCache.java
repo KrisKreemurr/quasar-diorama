@@ -26,6 +26,43 @@ public final class RadarCache {
 	public static List<Op> recording;
 
 	private static final List<List<Op>> PASSES = List.of(new ArrayList<>(), new ArrayList<>());
+	/** The whole minimap ("Whole minimap at radar rate"): everything draw() adds, with what draw() returned. */
+	private static final List<Op> WHOLE = new ArrayList<>();
+	private static int[] wholeResult;
+	private static long wholeLast;
+	private static long wholeKey = Long.MIN_VALUE;
+
+	/** Whether the radar passes record/replay on their own; off while the whole minimap is being recorded. */
+	public static boolean radarPassesOn = true;
+
+	/** Whether the whole minimap redraws this frame (fps 0 = every frame); a key change (place, size, layer, GUI size) redraws at once. */
+	public static boolean wholeRefresh(int fps, long key) {
+		long now = System.nanoTime();
+		if (fps <= 0 || wholeResult == null || key != wholeKey || now - wholeLast >= 1_000_000_000L / fps) {
+			wholeLast = now;
+			wholeKey = key;
+			return true;
+		}
+		return false;
+	}
+
+	/** Draws and records the whole minimap, or replays the last recording; returns what draw() returned. */
+	public static int[] whole(boolean fresh, java.util.function.Supplier<int[]> draw) {
+		if (fresh || wholeResult == null) {
+			WHOLE.clear();
+			recording = WHOLE;
+			radarPassesOn = false;
+			try {
+				wholeResult = draw.get();
+			} finally {
+				recording = null;
+				radarPassesOn = true;
+			}
+			return wholeResult;
+		}
+		replay(WHOLE);
+		return wholeResult;
+	}
 	private static long lastRefresh;
 	private static long lastKey = Long.MIN_VALUE;
 
@@ -47,10 +84,18 @@ public final class RadarCache {
 	public static void clear() {
 		for (List<Op> pass : PASSES) pass.clear();
 		lastKey = Long.MIN_VALUE;
+		WHOLE.clear();
+		wholeResult = null;
+		wholeKey = Long.MIN_VALUE;
 	}
 
 	/** Runs radar pass {@code pass} (0 = mobs and items, 1 = players): drawn and recorded when fresh, replayed otherwise. */
 	public static void pass(int pass, boolean fresh, Runnable draw) {
+		if (!radarPassesOn) {
+			// inside a whole-minimap recording: just draw, the outer recording keeps it
+			draw.run();
+			return;
+		}
 		List<Op> ops = PASSES.get(pass);
 		if (fresh) {
 			ops.clear();
@@ -62,6 +107,10 @@ public final class RadarCache {
 			}
 			return;
 		}
+		replay(ops);
+	}
+
+	private static void replay(List<Op> ops) {
 		for (Op op : ops) {
 			switch (op.kind()) {
 				case ELEMENT -> op.target().addGuiElement((GuiElementRenderState) op.state());
