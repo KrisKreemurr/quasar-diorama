@@ -270,6 +270,8 @@ public final class MinimapHud implements HudElement {
 			this.drawings.draw(graphics, font, ground, drawings.in(mc.level.dimension().identifier().toString()), null, null, false);
 		}
 		graphics.disableScissor();
+		// Quasar MC: GPS static over the map, under the frame and what's marked on it
+		dev.diorama.render.MinimapNoise.draw(graphics, x, y, size, round, settings.minimapNoise, settings.minimapRadarFps, shownOpacity);
 		// Over the map, since a resource pack's frame can reach in over its edge, and under what's marked on it.
 		MinimapFrames.draw(graphics, settings.minimapFrame, round, x, y, size);
 		// Quasar MC: the radar at a capped rate (RadarCache); a change of place, size, turn, layer or GUI size redraws at once

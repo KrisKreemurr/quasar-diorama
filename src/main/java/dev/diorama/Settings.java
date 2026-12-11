@@ -126,8 +126,14 @@ public final class Settings {
 	 * Quasar MC: how often the minimap's radar (icons, heads, names) is redrawn, per second; 0 = every frame. In
 	 * between, the last drawn icons are shown again. The map under it still draws every frame.
 	 */
-	public int minimapRadarFps = 60;
-	public static final int[] RADAR_FPS = {0, 120, 60, 30, 15};
+	public int minimapRadarFps = 20;
+	public static final int[] RADAR_FPS = {0, 120, 60, 30, 20, 15, 10, 5, 2};
+	/**
+	 * Quasar MC: static over the minimap's map, in percent (0 = none), like a cheap GPS screen. It changes
+	 * each time the radar refreshes.
+	 */
+	public int minimapNoise = 20;
+	public static final int[] NOISE_LEVELS = {0, 10, 20, 35, 50, 75, 100};
 	public boolean radarOnMap = true;
 	public boolean radarPlayers = true;
 	public boolean radarHostile = true;

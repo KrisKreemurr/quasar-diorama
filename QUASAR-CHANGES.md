@@ -20,3 +20,8 @@ Settings → Radar → "Minimap radar refresh": Every frame / 120 / 60 (default)
 (mob/player icons, item pictures, names) is drawn and recorded on refresh frames; in between, the recorded GUI
 pieces are handed in again (`RadarCache`, `GuiRenderStateRecorderMixin`). The map tiles still draw every frame,
 and moving, resizing, turning or changing layer redraws at once. JFR before: radar ≈ 7.5 % of the render thread.
+
+## GPS-style minimap (radar-cache-2)
+- Radar refresh default 20/s (the game's tick rate); steps Every frame / 120 / 60 / 30 / 20 / 15 / 10 / 5 / 2.
+- "Minimap static" (Radar tab): noise over the map, default 20 %, flickers at the radar refresh rate
+  (`MinimapNoise`, one premade 256² texture at a random offset; one quad square, 3-px rows round).
