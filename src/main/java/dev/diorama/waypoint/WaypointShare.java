@@ -173,13 +173,13 @@ public final class WaypointShare {
 				.then(LiteralArgumentBuilder.<S>literal("list")
 					.executes(WaypointShare::list))
 				.then(LiteralArgumentBuilder.<S>literal("add")
-					.then(RequiredArgumentBuilder.<S, Integer>argument("x", IntegerArgumentType.integer())
-						.then(RequiredArgumentBuilder.<S, Integer>argument("y", IntegerArgumentType.integer())
-							.then(RequiredArgumentBuilder.<S, Integer>argument("z", IntegerArgumentType.integer())
-								.then(RequiredArgumentBuilder.<S, Integer>argument("colour", IntegerArgumentType.integer(0, 15))
-									.then(RequiredArgumentBuilder.<S, String>argument("dimension", StringArgumentType.string())
-										.then(RequiredArgumentBuilder.<S, String>argument("initials", StringArgumentType.string())
-											.then(RequiredArgumentBuilder.<S, String>argument("name", StringArgumentType.greedyString())
+					.then(RequiredArgumentBuilder.<S, Integer>argument("x", net.minecraft.commands.arguments.IntegerArgument.integer())
+						.then(RequiredArgumentBuilder.<S, Integer>argument("y", net.minecraft.commands.arguments.IntegerArgument.integer())
+							.then(RequiredArgumentBuilder.<S, Integer>argument("z", net.minecraft.commands.arguments.IntegerArgument.integer())
+								.then(RequiredArgumentBuilder.<S, Integer>argument("colour", net.minecraft.commands.arguments.IntegerArgument.integer(0, 15))
+									.then(RequiredArgumentBuilder.<S, String>argument("dimension", net.minecraft.commands.arguments.StringArgument.string())
+										.then(RequiredArgumentBuilder.<S, String>argument("initials", net.minecraft.commands.arguments.StringArgument.string())
+											.then(RequiredArgumentBuilder.<S, String>argument("name", net.minecraft.commands.arguments.StringArgument.greedyString())
 												.executes(WaypointShare::add)))))))))));
 	}
 
@@ -191,16 +191,16 @@ public final class WaypointShare {
 	}
 
 	private static <S> int add(CommandContext<S> context) {
-		String name = StringArgumentType.getString(context, "name");
+		String name = net.minecraft.commands.arguments.StringArgument.getString(context, "name");
 		Waypoint waypoint = new Waypoint(
 			cut(name, MAX_NAME),
-			IntegerArgumentType.getInteger(context, "x"),
-			IntegerArgumentType.getInteger(context, "y"),
-			IntegerArgumentType.getInteger(context, "z"),
-			StringArgumentType.getString(context, "dimension"),
-			paletteColor(IntegerArgumentType.getInteger(context, "colour"))
+			net.minecraft.commands.arguments.IntegerArgument.getInteger(context, "x"),
+			net.minecraft.commands.arguments.IntegerArgument.getInteger(context, "y"),
+			net.minecraft.commands.arguments.IntegerArgument.getInteger(context, "z"),
+			net.minecraft.commands.arguments.StringArgument.getString(context, "dimension"),
+			paletteColor(net.minecraft.commands.arguments.IntegerArgument.getInteger(context, "colour"))
 		);
-		String initials = StringArgumentType.getString(context, "initials");
+		String initials = net.minecraft.commands.arguments.StringArgument.getString(context, "initials");
 		if (!initials.isEmpty()) {
 			waypoint.initials = cut(initials, Waypoint.MAX_INITIALS);
 		}

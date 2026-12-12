@@ -989,8 +989,9 @@ public final class WaypointListScreen extends Screen {
 
 	//? if >=1.21 {
 	@Override
-	public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-		super.extractBackground(graphics, mouseX, mouseY, a);
+	public void extractBackground(GuiGraphicsExtractor graphics) {
+        int mouseX = graphics.mouseX(), mouseY = graphics.mouseY(); float a = graphics.partialTicks(); // 26.4
+		super.extractBackground(graphics);
 	//?} else {
 	/*// A 1.20.1 screen draws its own background, and its render method draws only the widgets.
 	@Override
@@ -1652,10 +1653,11 @@ public final class WaypointListScreen extends Screen {
 
 	//? if >=1.21 {
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+	public void extractRenderState(GuiGraphicsExtractor graphics) {
+        int mouseX = graphics.mouseX(), mouseY = graphics.mouseY(); float a = graphics.partialTicks(); // 26.4
 		// The buttons under the open list of folders don't light up as the mouse goes over them.
 		boolean overMenu = this.folderMenu != null && this.folderMenu.contains(mouseX, mouseY);
-		super.extractRenderState(graphics, overMenu ? -1 : mouseX, overMenu ? -1 : mouseY, a);
+		super.extractRenderState(graphics);
 		this.drawSortCaret(graphics);
 		this.drawFolderMenu(graphics, mouseX, mouseY);
 	}

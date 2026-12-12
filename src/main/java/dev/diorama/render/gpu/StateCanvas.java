@@ -14,7 +14,7 @@ import net.minecraft.client.gui.components.PlayerFaceExtractor;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.render.TextureSetup;
 import net.minecraft.client.player.AbstractClientPlayer;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.renderer.pipeline.RenderPipelines;
 import net.minecraft.client.renderer.texture.AbstractTexture;
 import net.minecraft.resources.Identifier;
 import org.joml.Matrix3x2f;
@@ -30,7 +30,7 @@ final class StateCanvas implements MapCanvas {
 	@Override
 	public void quad(MapTexture texture, Sampling sampling, float[] corners, float[] uvs, int argb) {
 		this.graphics.guiRenderState.addGuiElement(QuadElement.of(
-			sampling == Sampling.TILE_AREA ? DioramaPipelines.TILE : RenderPipelines.GUI_TEXTURED,
+			sampling == Sampling.TILE_AREA ? DioramaPipelines.TILE : net.minecraft.client.gui.GuiPipeline.TEXTURED,
 			((StateTexture) texture).single(sampling),
 			new Matrix3x2f(this.graphics.pose()),
 			corners,
@@ -56,7 +56,7 @@ final class StateCanvas implements MapCanvas {
 	@Override
 	public void solid(float[] corners, int argb) {
 		this.graphics.guiRenderState.addGuiElement(QuadElement.of(
-			RenderPipelines.GUI,
+			net.minecraft.client.gui.GuiPipeline.DEFAULT,
 			TextureSetup.noTexture(),
 			new Matrix3x2f(this.graphics.pose()),
 			corners,
@@ -68,13 +68,13 @@ final class StateCanvas implements MapCanvas {
 
 	@Override
 	public void blit(Identifier texture, int x, int y, int u, int v, int w, int h, int texW, int texH, int argb) {
-		this.graphics.blit(RenderPipelines.GUI_TEXTURED, texture, x, y, u, v, w, h, w, h, texW, texH, argb);
+		this.graphics.blit(net.minecraft.client.gui.GuiPipeline.TEXTURED, texture, x, y, u, v, w, h, w, h, texW, texH, argb);
 	}
 
 	@Override
 	public void solids(float[] xyz, int[] colors, int quads) {
 		this.graphics.guiRenderState.addGuiElement(QuadsElement.of(
-			RenderPipelines.GUI, TextureSetup.noTexture(), xyz, null, colors, quads, this.graphics.scissorStack.peek()
+			net.minecraft.client.gui.GuiPipeline.DEFAULT, TextureSetup.noTexture(), xyz, null, colors, quads, this.graphics.scissorStack.peek()
 		));
 	}
 
@@ -88,14 +88,14 @@ final class StateCanvas implements MapCanvas {
 		/*TextureSetup textures = TextureSetup.singleTexture(gameTexture.getTextureView());
 		*///?}
 		this.graphics.guiRenderState.addGuiElement(QuadsElement.of(
-			RenderPipelines.GUI_TEXTURED, textures, xyz, uvs, colors, quads, this.graphics.scissorStack.peek()
+			net.minecraft.client.gui.GuiPipeline.TEXTURED, textures, xyz, uvs, colors, quads, this.graphics.scissorStack.peek()
 		));
 	}
 
 	@Override
 	public void rects(MapTexture texture, Sampling sampling, float[] xyz, float[] uvs, int[] colors, int quads) {
 		this.graphics.guiRenderState.addGuiElement(QuadsElement.of(
-			RenderPipelines.GUI_TEXTURED, ((StateTexture) texture).single(sampling), xyz, uvs, colors, quads, this.graphics.scissorStack.peek()
+			net.minecraft.client.gui.GuiPipeline.TEXTURED, ((StateTexture) texture).single(sampling), xyz, uvs, colors, quads, this.graphics.scissorStack.peek()
 		));
 	}
 

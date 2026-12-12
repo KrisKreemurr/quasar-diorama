@@ -79,8 +79,9 @@ public final class WaypointIconScreen extends Screen {
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-		super.extractRenderState(graphics, mouseX, mouseY, a);
+	public void extractRenderState(GuiGraphicsExtractor graphics) {
+        int mouseX = graphics.mouseX(), mouseY = graphics.mouseY(); float a = graphics.partialTicks(); // 26.4
+		super.extractRenderState(graphics);
 		int left = this.left();
 		int top = this.top();
 		graphics.centeredText(this.font, this.title, this.width / 2, top - 14, 0xFFFFFFFF);

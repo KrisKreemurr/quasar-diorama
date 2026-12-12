@@ -266,8 +266,9 @@ public final class MapsScreen extends Screen {
 
 	//? if >=1.21 {
 	@Override
-	public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-		super.extractBackground(graphics, mouseX, mouseY, a);
+	public void extractBackground(GuiGraphicsExtractor graphics) {
+        int mouseX = graphics.mouseX(), mouseY = graphics.mouseY(); float a = graphics.partialTicks(); // 26.4
+		super.extractBackground(graphics);
 	//?} else {
 	/*@Override
 	public void render(GuiGraphics graphics, int mouseX, int mouseY, float a) {

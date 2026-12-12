@@ -143,12 +143,13 @@ public final class DimensionsScreen extends Screen {
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+	public void extractRenderState(GuiGraphicsExtractor graphics) {
+        int mouseX = graphics.mouseX(), mouseY = graphics.mouseY(); float a = graphics.partialTicks(); // 26.4
 		// A 1.20.1 screen draws its own background.
 		//? if <1.21 {
 		/*this.renderBackground(graphics);
 		*///?}
-		super.extractRenderState(graphics, mouseX, mouseY, a);
+		super.extractRenderState(graphics);
 		graphics.centeredText(this.font, this.title, this.width / 2, 14, 0xFFFFFFFF);
 	}
 

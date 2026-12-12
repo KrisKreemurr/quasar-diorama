@@ -40,7 +40,7 @@ import net.neoforged.neoforge.client.event.ClientChatReceivedEvent;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RegisterClientCommandsEvent;
-import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
+import net.neoforged.neoforge.client.event.RegisterHudLayersEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
 //? if >=1.21.6 {
@@ -113,7 +113,7 @@ public final class DioramaNeoForge {
 		// As on Fabric: waypoints in the world under the whole vanilla HUD and every screen, as part
 		// of the picture of the world, and the minimap above the HUD. Each layer already sits 200
 		// deeper than the one before, which the Fabric jars before 1.21.6 have to make up for themselves.
-		modBus.addListener(RegisterGuiLayersEvent.class, event -> {
+		modBus.addListener(RegisterHudLayersEvent.class, event -> {
 			WaypointHud waypoints = new WaypointHud();
 			MinimapHud minimap = new MinimapHud();
 			event.registerBelowAll(Diorama.id("waypoints"), (graphics, deltaTracker) -> waypoints.extractRenderState(graphics, deltaTracker));

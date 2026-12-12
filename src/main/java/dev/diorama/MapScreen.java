@@ -42,7 +42,7 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.tooltip.MenuTooltipPositioner;
 import net.minecraft.client.multiplayer.ClientLevel;
 //? if >=1.21.6 {
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.renderer.pipeline.RenderPipelines;
 //?} else if >=1.21.2 {
 /*import net.minecraft.client.renderer.RenderType;
 *///?}
@@ -467,12 +467,14 @@ public final class MapScreen extends Screen {
 	// asks for one, so there's nothing to turn off.
 	//? if >=1.21 {
 	@Override
-	public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+	public void extractBackground(GuiGraphicsExtractor graphics) {
+        int mouseX = graphics.mouseX(), mouseY = graphics.mouseY(); float a = graphics.partialTicks(); // 26.4
 	}
 	//?}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+	public void extractRenderState(GuiGraphicsExtractor graphics) {
+        int mouseX = graphics.mouseX(), mouseY = graphics.mouseY(); float a = graphics.partialTicks(); // 26.4
 		this.tooltipLines = null;
 		if (!ServerRules.minimapAllowed()) {
 			// The server can switch maps off while this screen is open.
@@ -608,7 +610,7 @@ public final class MapScreen extends Screen {
 		graphics.text(this.font, help, 6, this.height - 11, 0xFFC8D0DA, false);
 		this.drawMapName(graphics, 6 + this.font.width(help) + 12);
 		// Widgets (the buttons) draw over the map, then the icons on them.
-		super.extractRenderState(graphics, mouseX, mouseY, a);
+		super.extractRenderState(graphics);
 		Markers.player(graphics, this.recenter.getX() + 10, this.recenter.getY() + 10.5F, 180, 5);
 		DrawMode.icon(graphics, DrawMode.PENCIL_ICON, this.drawButton.getX(), this.drawButton.getY(), 0xFFFFFFFF);
 		if (this.draw.active()) {
@@ -1434,7 +1436,7 @@ public final class MapScreen extends Screen {
 
 	private static void sprite(GuiGraphicsExtractor graphics, Identifier sprite, int x, int y, int w, int h) {
 		//? if >=1.21.6 {
-		graphics.blitSprite(RenderPipelines.GUI_TEXTURED, sprite, x, y, w, h);
+		graphics.blitSprite(net.minecraft.client.gui.GuiPipeline.TEXTURED, sprite, x, y, w, h);
 		//?} else if >=1.21.2 {
 		/*graphics.blitSprite(RenderType::guiTextured, sprite, x, y, w, h);
 		*///?} else if >=1.21 {

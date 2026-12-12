@@ -33,7 +33,7 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
 //?}
 //? if >=1.21.6 {
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.renderer.pipeline.RenderPipelines;
 //?}
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -765,8 +765,9 @@ public final class SettingsScreen extends Screen {
 
 	//? if >=1.21 {
 	@Override
-	public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-		super.extractBackground(graphics, mouseX, mouseY, a);
+	public void extractBackground(GuiGraphicsExtractor graphics) {
+        int mouseX = graphics.mouseX(), mouseY = graphics.mouseY(); float a = graphics.partialTicks(); // 26.4
+		super.extractBackground(graphics);
 	//?} else {
 	/*// A 1.20.1 screen draws its own background, from its render method below.
 	private void drawBackground(GuiGraphics graphics) {
@@ -787,8 +788,8 @@ public final class SettingsScreen extends Screen {
 		// The settings side, as vanilla draws a list in a world.
 		//? if >=1.21.6 {
 		graphics.nextStratum();
-		graphics.blit(RenderPipelines.GUI_TEXTURED, LIST_BACKGROUND, 0, TAB_BAR_HEIGHT, 0, 0, this.side, this.listBottom() - TAB_BAR_HEIGHT, 32, 32);
-		graphics.blit(RenderPipelines.GUI_TEXTURED, Screen.INWORLD_FOOTER_SEPARATOR, 0, this.listBottom(), 0, 0, this.side, 2, 32, 2);
+		graphics.blit(net.minecraft.client.gui.GuiPipeline.TEXTURED, LIST_BACKGROUND, 0, TAB_BAR_HEIGHT, 0, 0, this.side, this.listBottom() - TAB_BAR_HEIGHT, 32, 32);
+		graphics.blit(net.minecraft.client.gui.GuiPipeline.TEXTURED, Screen.INWORLD_FOOTER_SEPARATOR, 0, this.listBottom(), 0, 0, this.side, 2, 32, 2);
 		//?} else if >=1.21.2 {
 		/*graphics.blit(net.minecraft.client.renderer.RenderType::guiTextured, LIST_BACKGROUND, 0, TAB_BAR_HEIGHT, 0, 0, this.side, this.listBottom() - TAB_BAR_HEIGHT, 32, 32);
 		graphics.blit(net.minecraft.client.renderer.RenderType::guiTextured, Screen.INWORLD_FOOTER_SEPARATOR, 0, this.listBottom(), 0, 0, this.side, 2, 32, 2);
@@ -806,15 +807,16 @@ public final class SettingsScreen extends Screen {
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+	public void extractRenderState(GuiGraphicsExtractor graphics) {
+        int mouseX = graphics.mouseX(), mouseY = graphics.mouseY(); float a = graphics.partialTicks(); // 26.4
 		// Before 1.21.6 this draws the background too, so the tab bar goes after it.
 		//? if <1.21 {
 		/*this.drawBackground(graphics);
 		*///?}
-		super.extractRenderState(graphics, mouseX, mouseY, a);
+		super.extractRenderState(graphics);
 		if (this.tabBar != null) {
 			graphics.enableScissor(0, 0, this.side, TAB_BAR_HEIGHT);
-			this.tabBar.extractRenderState(graphics, mouseX, mouseY, a);
+			this.tabBar.extractRenderState(graphics);
 			graphics.disableScissor();
 		}
 	}

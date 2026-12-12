@@ -3,7 +3,7 @@ package dev.diorama.waypoint;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 //? if >=1.21.6 {
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.renderer.pipeline.RenderPipelines;
 //?}
 import net.minecraft.resources.Identifier;
 
@@ -34,7 +34,7 @@ public final class ScreenArt {
 	/** A GUI sprite (nine-sliced where its metadata says so) stretched over the rectangle. */
 	public static void sprite(GuiGraphicsExtractor graphics, Identifier sprite, int x, int y, int width, int height) {
 		//? if >=1.21.6 {
-		graphics.blitSprite(RenderPipelines.GUI_TEXTURED, sprite, x, y, width, height);
+		graphics.blitSprite(net.minecraft.client.gui.GuiPipeline.TEXTURED, sprite, x, y, width, height);
 		//?} else if >=1.21.2 {
 		/*graphics.blitSprite(net.minecraft.client.renderer.RenderType::guiTextured, sprite, x, y, width, height);
 		*///?} else if >=1.21 {
@@ -70,9 +70,9 @@ public final class ScreenArt {
 		int h = y1 - y0;
 		// Texture offsets as vanilla's lists use them, so the pattern sits the same way.
 		//? if >=1.21.6 {
-		graphics.blit(RenderPipelines.GUI_TEXTURED, LIST_BACKGROUND, x0, y0, x1, y1, w, h, 32, 32);
-		graphics.blit(RenderPipelines.GUI_TEXTURED, Screen.INWORLD_HEADER_SEPARATOR, x0, y0 - 2, 0, 0, w, 2, 32, 2);
-		graphics.blit(RenderPipelines.GUI_TEXTURED, Screen.INWORLD_FOOTER_SEPARATOR, x0, y1, 0, 0, w, 2, 32, 2);
+		graphics.blit(net.minecraft.client.gui.GuiPipeline.TEXTURED, LIST_BACKGROUND, x0, y0, x1, y1, w, h, 32, 32);
+		graphics.blit(net.minecraft.client.gui.GuiPipeline.TEXTURED, Screen.INWORLD_HEADER_SEPARATOR, x0, y0 - 2, 0, 0, w, 2, 32, 2);
+		graphics.blit(net.minecraft.client.gui.GuiPipeline.TEXTURED, Screen.INWORLD_FOOTER_SEPARATOR, x0, y1, 0, 0, w, 2, 32, 2);
 		//?} else if >=1.21.2 {
 		/*graphics.blit(net.minecraft.client.renderer.RenderType::guiTextured, LIST_BACKGROUND, x0, y0, x1, y1, w, h, 32, 32);
 		graphics.blit(net.minecraft.client.renderer.RenderType::guiTextured, Screen.INWORLD_HEADER_SEPARATOR, x0, y0 - 2, 0, 0, w, 2, 32, 2);

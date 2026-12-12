@@ -14,13 +14,13 @@ import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
 //? if <26.1 {
 /*import com.mojang.blaze3d.platform.DepthTestFunction;
 *///?}
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
+import com.mojang.blaze3d.pipeline.RenderPipeline;
 import dev.diorama.Diorama;
 //? if >=26.2 {
 import com.mojang.renderpearl.api.pipeline.BindGroupLayout;
 import net.minecraft.client.renderer.BindGroupLayouts;
 //?}
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.renderer.pipeline.RenderPipelines;
 
 public final class DioramaPipelines {
 	/** The fog over unknown map areas: known-area mask in sampler 0, noise in sampler 1, details in sampler 2. */

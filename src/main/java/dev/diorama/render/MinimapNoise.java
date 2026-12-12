@@ -2,7 +2,7 @@
 package dev.diorama.render;
 
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.renderer.pipeline.RenderPipelines;
 import net.minecraft.resources.Identifier;
 
 /**
@@ -37,7 +37,7 @@ public final class MinimapNoise {
 		}
 		int color = alpha << 24 | 0xFFFFFF;
 		if (!round) {
-			graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, x, y, u, v, size, size, src, src, TEX, TEX, color);
+			graphics.blit(net.minecraft.client.gui.GuiPipeline.TEXTURED, TEXTURE, x, y, u, v, size, size, src, src, TEX, TEX, color);
 			return;
 		}
 		float scale = src / (float) size;
@@ -53,7 +53,7 @@ public final class MinimapNoise {
 			}
 			int sw = Math.max(1, Math.round(w * scale));
 			int sh = Math.max(1, Math.round(rh * scale));
-			graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, x + left, y + row, u + left * scale, v + row * scale, w, rh, sw, sh, TEX, TEX, color);
+			graphics.blit(net.minecraft.client.gui.GuiPipeline.TEXTURED, TEXTURE, x + left, y + row, u + left * scale, v + row * scale, w, rh, sw, sh, TEX, TEX, color);
 		}
 	}
 }

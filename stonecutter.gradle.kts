@@ -96,7 +96,17 @@ stonecutter parameters {
 		"\\bcom\\.mojang\\.renderpearl\\.api\\.pipeline\\." to "com.mojang.blaze3d.pipeline.",
 		"\\bcom\\.mojang\\.renderpearl\\.api\\.textures\\." to "com.mojang.blaze3d.textures.",
 	)
-	for ((renamedIn, renames) in listOf("26.1" to before26, "26.2" to before262, "26.3" to before263)) {
+	// Renamed in 26.4 (Quasar MC port; see the Quasar MC project doc porting-checklist-26.4).
+	val before264 = listOf(
+		"\\bcom\\.mojang\\.blaze3d\\.pipeline\\.RenderPipeline\\b" to "com.mojang.renderpearl.api.pipeline.RenderPipeline",
+		"\\bnet\\.minecraft\\.client\\.renderer\\.pipeline\\.RenderPipelines\\b" to "net.minecraft.client.renderer.RenderPipelines",
+		"\\bRenderHudEvent\\b" to "RenderGuiEvent",
+		"\\bRegisterHudLayersEvent\\b" to "RegisterGuiLayersEvent",
+		"\\bVanillaHudLayers\\b" to "VanillaGuiLayers",
+		"\\bHudLayer\\b" to "GuiLayer",
+		"\\bMath\\.clamp\\(" to "Mth.clamp(",
+	)
+	for ((renamedIn, renames) in listOf("26.1" to before26, "26.2" to before262, "26.3" to before263, "26.4" to before264)) {
 		for ((pattern, older) in renames) {
 			replacements.regex(current.parsed < renamedIn) {
 				replace(pattern, older, "(?!)", "never")

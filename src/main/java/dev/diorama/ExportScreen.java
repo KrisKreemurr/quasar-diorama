@@ -419,12 +419,14 @@ public final class ExportScreen extends Screen {
 	// No blurred, dimmed world behind the map. On 1.20.1 a screen draws no background unless it asks for one.
 	//? if >=1.21 {
 	@Override
-	public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+	public void extractBackground(GuiGraphicsExtractor graphics) {
+        int mouseX = graphics.mouseX(), mouseY = graphics.mouseY(); float a = graphics.partialTicks(); // 26.4
 	}
 	//?}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+	public void extractRenderState(GuiGraphicsExtractor graphics) {
+        int mouseX = graphics.mouseX(), mouseY = graphics.mouseY(); float a = graphics.partialTicks(); // 26.4
 		MapSession session = MapSession.get();
 		if (session == null || !ServerRules.minimapAllowed() || (this.caves() ? !ServerRules.caveMapsAllowed() : session.map().savedMap() == null)) {
 			this.onClose();
@@ -527,7 +529,7 @@ public final class ExportScreen extends Screen {
 			graphics.text(this.font, help, 158, ph + 10, MUTED, false);
 		}
 
-		super.extractRenderState(graphics, mouseX, mouseY, a);
+		super.extractRenderState(graphics);
 		// The chosen level: a dark face with a white rim and underline, so it doesn't read as hovered or greyed out.
 		if (lod >= 0) {
 			Button chosen = this.detail[lod];

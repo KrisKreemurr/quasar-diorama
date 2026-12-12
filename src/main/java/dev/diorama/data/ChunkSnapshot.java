@@ -698,7 +698,7 @@ public final class ChunkSnapshot {
 			return null;
 		}
 		int minQuart = this.minSectionY << 2;
-		int y = Mth.clamp(quartY, minQuart, minQuart + (sections.length << 2) - 1);
+		int y = Math.clamp(quartY, minQuart, minQuart + (sections.length << 2) - 1);
 		PalettedContainerRO<Holder<Biome>> section = sections[(y >> 2) - this.minSectionY];
 		return section == null ? null : section.get(quartX & 3, y & 3, quartZ & 3);
 	}

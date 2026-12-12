@@ -12,7 +12,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.render.GuiRenderer;
 import net.minecraft.client.gui.render.TextureSetup;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.renderer.pipeline.RenderPipelines;
 import net.minecraft.client.renderer.state.gui.BlitRenderState;
 import net.minecraft.client.renderer.state.gui.GuiRenderState;
 import org.joml.Matrix3x2f;
@@ -82,7 +82,7 @@ public final class MinimapTexture {
 		int scale = mc.gameRenderer.gameRenderState().windowRenderState.guiScale;
 		float w = target.width, h = target.height;
 		ScreenRectangle a = area;
-		into.addBlitToCurrentLayer(new BlitRenderState(RenderPipelines.GUI_TEXTURED_PREMULTIPLIED_ALPHA,
+		into.addBlitToCurrentLayer(new BlitRenderState(net.minecraft.client.gui.GuiPipeline.TEXTURED_PREMULTIPLIED_ALPHA,
 			TextureSetup.singleTexture(target.getColorTextureView(), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST)),
 			new Matrix3x2f(), a.left(), a.top(), a.right(), a.bottom(),
 			a.left() * scale / w, a.right() * scale / w, 1F - a.top() * scale / h, 1F - a.bottom() * scale / h,

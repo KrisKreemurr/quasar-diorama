@@ -44,8 +44,8 @@ public final class WebMapCommand {
 					return 1;
 				}))
 				.then(Commands.literal("marker")
-					.then(Commands.literal("add").then(Commands.argument("name", StringArgumentType.greedyString()).executes(WebMapCommand::addMarker)))
-					.then(Commands.literal("remove").then(Commands.argument("name", StringArgumentType.greedyString())
+					.then(Commands.literal("add").then(Commands.argument("name", net.minecraft.commands.arguments.StringArgument.greedyString()).executes(WebMapCommand::addMarker)))
+					.then(Commands.literal("remove").then(Commands.argument("name", net.minecraft.commands.arguments.StringArgument.greedyString())
 						.suggests((context, builder) -> {
 							WebMap map = WebMap.get();
 							if (map != null) {
@@ -77,7 +77,7 @@ public final class WebMapCommand {
 		if (map == null) {
 			return 0;
 		}
-		String name = StringArgumentType.getString(context, "name").strip();
+		String name = net.minecraft.commands.arguments.StringArgument.getString(context, "name").strip();
 		String dimension = context.getSource().getLevel().dimension().identifier().toString();
 		if (name.isEmpty() || name.length() > WebMarkers.LONGEST_NAME) {
 			context.getSource().sendFailure(Component.literal("A marker's name is 1 to " + WebMarkers.LONGEST_NAME + " characters"));
@@ -112,7 +112,7 @@ public final class WebMapCommand {
 		if (map == null) {
 			return 0;
 		}
-		String name = StringArgumentType.getString(context, "name").strip();
+		String name = net.minecraft.commands.arguments.StringArgument.getString(context, "name").strip();
 		WebMarkers.Marker marker = map.markers.named(name);
 		if (marker == null) {
 			context.getSource().sendFailure(Component.literal("The web map has no marker named " + name));

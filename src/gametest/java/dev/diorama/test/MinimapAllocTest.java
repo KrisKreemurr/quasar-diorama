@@ -237,12 +237,12 @@ final class MinimapAllocTest {
 			registered = true;
 			*///?} else if neoforge {
 			/*var minimap = Diorama.id("minimap");
-			net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.client.event.RenderGuiLayerEvent.Pre.class, event -> {
+			net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.client.event.RenderHudLayerEvent.Pre.class, event -> {
 				if (event.getName().equals(minimap)) {
 					start();
 				}
 			});
-			net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.client.event.RenderGuiLayerEvent.Post.class, event -> {
+			net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.client.event.RenderHudLayerEvent.Post.class, event -> {
 				if (event.getName().equals(minimap)) {
 					end();
 				}
