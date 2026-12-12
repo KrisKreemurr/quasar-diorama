@@ -1,4 +1,4 @@
-# Quasar Diorama: builds the 26.3 NeoForge jar on every push.
+# Quasar Diorama (quasar/26.4 branch): builds the 26.4 NeoForge jar on every push. The 26.3 jar comes from quasar/26.3.
 name: build
 on:
   push:
@@ -18,19 +18,19 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           cache-read-only: false
-      - name: Build 26.3 (NeoForge)
+      - name: Build 26.4 (NeoForge)
         run: |
           chmod +x gradlew
           for i in 1 2 3; do
-            ./gradlew :26.3-neoforge:build -x test --stacktrace && break
+            ./gradlew :26.4-neoforge:build -x test --stacktrace && break
             echo "build attempt $i failed, retrying"; sleep 20
           done
           mkdir -p out
-          cp versions/26.3-neoforge/build/libs/*.jar out/ 2>/dev/null || true
+          cp versions/26.4-neoforge/build/libs/*.jar out/ 2>/dev/null || true
           rm -f out/*-sources.jar out/*-dev.jar out/*-slim.jar
           ls -la out
           test -n "$(ls out/*.jar 2>/dev/null)"
       - uses: actions/upload-artifact@v4
         with:
-          name: quasar-diorama-26.3
+          name: quasar-diorama-26.4
           path: out/*.jar

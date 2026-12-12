@@ -102,7 +102,8 @@ public final class DioramaNeoForge {
 			//?}
 			DioramaClient.KEY_MAPPINGS.forEach(event::register);
 		});
-		//? if >=1.21.6 {
+		// 26.4 compiles a pipeline per render pass layout; unregistered ones compile on first use.
+		//? if >=1.21.6 && <26.4 {
 		modBus.addListener(RegisterRenderPipelinesEvent.class, event -> {
 			event.registerPipeline(DioramaPipelines.FOG);
 			event.registerPipeline(DioramaPipelines.FOG_LAYER);
@@ -116,8 +117,14 @@ public final class DioramaNeoForge {
 		modBus.addListener(RegisterHudLayersEvent.class, event -> {
 			WaypointHud waypoints = new WaypointHud();
 			MinimapHud minimap = new MinimapHud();
+			//? if >=26.4 {
+			/*// HUD layers no longer get the frame's delta tracker.
+			event.registerBelowAll(Diorama.id("waypoints"), graphics -> waypoints.extractRenderState(graphics, Minecraft.getInstance().getDeltaTracker()));
+			event.registerAboveAll(Diorama.id("minimap"), graphics -> minimap.extractRenderState(graphics, Minecraft.getInstance().getDeltaTracker()));
+			*///?} else {
 			event.registerBelowAll(Diorama.id("waypoints"), (graphics, deltaTracker) -> waypoints.extractRenderState(graphics, deltaTracker));
 			event.registerAboveAll(Diorama.id("minimap"), (graphics, deltaTracker) -> minimap.extractRenderState(graphics, deltaTracker));
+			//?}
 		});
 
 		// Fired for the integrated server's chunks too, on its own thread.

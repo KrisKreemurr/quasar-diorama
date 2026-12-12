@@ -293,7 +293,9 @@ public final class MobFaces {
 		if (!(entity instanceof net.minecraft.world.entity.animal.fish.TropicalFish fish)) {
 			return color;
 		}
-		//? if >=1.21 {
+		//? if >=26.4 {
+		/*int tint = net.minecraft.util.CommonColors.TEXTURE_TINT_COLORS.pick(fish.getBaseColor());
+		*///?} else if >=1.21 {
 		int tint = fish.getBaseColor().getTextureDiffuseColor();
 		//?} else {
 		/*float[] rgb = fish.getBaseColor().getTextureDiffuseColors();

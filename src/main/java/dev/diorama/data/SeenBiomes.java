@@ -102,7 +102,12 @@ public final class SeenBiomes {
 				int y = chunk.getHeight(Heightmap.Types.WORLD_SURFACE, x * 4 + 2, z * 4 + 2) - 1;
 				int quartX = chunkX * 4 + x;
 				int quartZ = chunkZ * 4 + z;
-				String name = chunk.getNoiseBiome(quartX, y >> 2, quartZ).unwrapKey().map(key -> key.identifier().toString()).orElse(null);
+				//? if >=26.4 {
+				/*String name = chunk.getBiome(quartX << 2 | 2, y, quartZ << 2 | 2).unwrapKey()
+				*///?} else {
+				String name = chunk.getNoiseBiome(quartX, y >> 2, quartZ).unwrapKey()
+				//?}
+					.map(key -> key.identifier().toString()).orElse(null);
 				short number = name == null ? 0 : region.number(name);
 				int cell = cell(quartX, quartZ);
 				if (number != 0 && region.cells[cell] != number) {

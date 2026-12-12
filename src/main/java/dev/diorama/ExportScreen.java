@@ -328,7 +328,7 @@ public final class ExportScreen extends Screen {
 			// Nothing in the world is longer than "-30000000".
 			box.setMaxLength(9);
 			box.setResponder(text -> this.typed(field, text));
-			box.visible = !this.whole;
+			Shown.set(box, !this.whole);
 			this.corners[i] = this.addRenderableWidget(box);
 		}
 		this.writeCorners();
@@ -617,7 +617,7 @@ public final class ExportScreen extends Screen {
 		this.whole = whole;
 		for (EditBox corner : this.corners) {
 			if (corner != null) {
-				corner.visible = !whole;
+				Shown.set(corner, !whole);
 			}
 		}
 		if (!whole) {
@@ -771,7 +771,11 @@ public final class ExportScreen extends Screen {
 		int tab = this.tabAt(x, y);
 		if (tab >= 0) {
 			this.showWhole(tab == 1);
+			//? if >=26.4 {
+			/*this.minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F, 0.25F));
+			*///?} else {
 			this.minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
+			//?}
 			return true;
 		}
 		if (x < SIDEBAR || y >= this.previewHeight()) {

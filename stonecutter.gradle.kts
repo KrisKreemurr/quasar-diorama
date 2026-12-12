@@ -105,6 +105,16 @@ stonecutter parameters {
 		"\\bVanillaHudLayers\\b" to "VanillaGuiLayers",
 		"\\bHudLayer\\b" to "GuiLayer",
 		"\\bMath\\.clamp\\(" to "Mth.clamp(",
+		// GUI draws name a GuiPipeline, which wraps the pipeline and gives it a sort key.
+		"\\bnet\\.minecraft\\.client\\.gui\\.GuiPipeline\\.TEXTURED_PREMULTIPLIED_ALPHA\\b" to "net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED_PREMULTIPLIED_ALPHA",
+		"\\bnet\\.minecraft\\.client\\.gui\\.GuiPipeline\\.TEXTURED\\b" to "net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED",
+		"\\bnet\\.minecraft\\.client\\.gui\\.GuiPipeline\\.DEFAULT\\b" to "net.minecraft.client.renderer.RenderPipelines.GUI",
+		"\\bnet\\.minecraft\\.client\\.gui\\.GuiPipeline pipeline\\b" to "RenderPipeline pipeline",
+		"\\bDioramaPipelines\\.(TILE|TILE_NIGHT|FOG)_GUI\\b" to "DioramaPipelines.$1",
+		// Brigadier's own argument types can't be sent to clients any more; vanilla's serializable ones replace them.
+		"\\bnet\\.minecraft\\.commands\\.arguments\\.StringArgument\\." to "com.mojang.brigadier.arguments.StringArgumentType.",
+		"\\bnet\\.minecraft\\.commands\\.arguments\\.IntegerArgument\\." to "com.mojang.brigadier.arguments.IntegerArgumentType.",
+		"\\bnet\\.minecraft\\.commands\\.CommandPermissionLevels\\.LEVEL_GAMEMASTERS\\b" to "Commands.LEVEL_GAMEMASTERS",
 	)
 	for ((renamedIn, renames) in listOf("26.1" to before26, "26.2" to before262, "26.3" to before263, "26.4" to before264)) {
 		for ((pattern, older) in renames) {

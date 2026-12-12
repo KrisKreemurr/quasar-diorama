@@ -75,7 +75,9 @@ public final class BiomeTints {
 	public static ChunkSnapshot.Tints blend(ChunkSnapshot snapshot) {
 		// Where the game had no chunk, the lookup gives null, and the blend leaves that block out:
 		// counting the biome the game assumes there, Plains, tinted the edge of the loaded area (#290).
+		//? if <26.4 {
 		BiomeManager biomes = new BiomeManager(snapshot::knownNoiseBiome, snapshot.biomeZoomSeed);
+		//?}
 		int[][] colors = new int[RESOLVERS.length][256];
 		int radius = snapshot.blendRadius;
 		int[] red = new int[RESOLVERS.length];
@@ -103,7 +105,11 @@ public final class BiomeTints {
 						int cell = (z + dz + radius) * size + x + dx + radius;
 						if (heights[cell] != y) {
 							heights[cell] = y;
+							//? if >=26.4 {
+							/*Holder<Biome> biome = snapshot.knownBlockBiome(bx + dx, y, bz + dz);
+							*///?} else {
 							Holder<Biome> biome = biomes.getBiome(pos.set(bx + dx, y, bz + dz));
+							//?}
 							known[cell] = biome != null;
 							for (int r = 0; biome != null && r < RESOLVERS.length; r++) {
 								sampled[r][cell] = RESOLVERS[r].getColor(biome.value(), bx + dx, bz + dz);

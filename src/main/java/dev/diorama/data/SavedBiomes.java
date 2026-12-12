@@ -101,7 +101,12 @@ public final class SavedBiomes {
 				return null;
 			}
 		}
+		//? if >=26.4 {
+		/*// The client has no zoom seed any more (the server zooms): the block's own cell.
+		return this.cell(pos.getX() >> 2, pos.getY() >> 2, pos.getZ() >> 2);
+		*///?} else {
 		return this.level.getBiomeManager().withDifferentSource((x, y, z) -> Objects.requireNonNull(this.cell(x, y, z))).getBiome(pos);
+		//?}
 	}
 
 	/** The biome of a 4-block cell as saved, y kept inside the world like the game's own chunk lookup; null where the save has none. */

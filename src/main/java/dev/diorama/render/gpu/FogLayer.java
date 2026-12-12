@@ -110,7 +110,11 @@ public final class FogLayer implements AutoCloseable {
 				/*GpuBufferSlice transforms = RenderSystem.getDynamicUniforms().writeTransform(modelView, new Vector4f(1, 1, 1, 1), new Vector3f(), new Matrix4f(), 0);
 				*///?}
 				StateTexture into = (StateTexture) this.target;
-				//? if >=26.3 {
+				//? if >=26.4 {
+				/*try (RenderPass pass = device.createCommandEncoder().createRenderPass(
+					() -> "diorama fog layer", Layouts.of(into.view()), into.view(), Optional.of(new Vector4f(0, 0, 0, 0)), null, OptionalDouble.empty())) {
+					pass.setPipeline(RenderSystem.getCompiledPipeline(DioramaPipelines.FOG_LAYER, pass.activeSubpass()));
+				*///?} else if >=26.3 {
 				try (RenderPass pass = device.createCommandEncoder().createRenderPass(
 					() -> "diorama fog layer", into.view(), Optional.of(new Vector4f(0, 0, 0, 0)), null, OptionalDouble.empty())) {
 					pass.setPipeline(RenderSystem.getCompiledPipeline(DioramaPipelines.FOG_LAYER));

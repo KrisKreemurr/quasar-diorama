@@ -234,7 +234,12 @@ public final class ChunkSnapshot {
 				}
 			}
 		}
+		//? if >=26.4 {
+		/*// Sections keep a biome per block, zoomed on the server; the client has no seed.
+		this.biomeZoomSeed = 0;
+		*///?} else {
 		this.biomeZoomSeed = ((BiomeManagerAccessor) level.getBiomeManager()).diorama$biomeZoomSeed();
+		//?}
 		this.blendRadius = Minecraft.getInstance().options.biomeBlendRadius().get();
 		this.fallbackBiome = level.registryAccess().lookupOrThrow(Registries.BIOME).getOrThrow(Biomes.PLAINS);
 		this.hasSkyLight = level.dimensionType().hasSkyLight();
@@ -370,7 +375,12 @@ public final class ChunkSnapshot {
 				this.biomes[i] = around[i].biomes();
 			}
 		}
+		//? if >=26.4 {
+		/*// Sections keep a biome per block, zoomed on the server; the client has no seed.
+		this.biomeZoomSeed = 0;
+		*///?} else {
 		this.biomeZoomSeed = ((BiomeManagerAccessor) level.getBiomeManager()).diorama$biomeZoomSeed();
+		//?}
 		this.blendRadius = blendRadius;
 		this.fallbackBiome = level.registryAccess().lookupOrThrow(Registries.BIOME).getOrThrow(Biomes.PLAINS);
 		this.hasSkyLight = level.dimensionType().hasSkyLight();
@@ -700,8 +710,32 @@ public final class ChunkSnapshot {
 		int minQuart = this.minSectionY << 2;
 		int y = Math.clamp(quartY, minQuart, minQuart + (sections.length << 2) - 1);
 		PalettedContainerRO<Holder<Biome>> section = sections[(y >> 2) - this.minSectionY];
+		//? if >=26.4 {
+		/*// A biome per block now: the cell's middle block stands for it.
+		return section == null ? null : section.get((quartX & 3) << 2 | 2, (y & 3) << 2 | 2, (quartZ & 3) << 2 | 2);
+		*///?} else {
 		return section == null ? null : section.get(quartX & 3, y & 3, quartZ & 3);
+		//?}
 	}
+
+	//? if >=26.4 {
+	/*// The biome the game has at a block, which sections keep per block; null where the game had no chunk.
+	public @Nullable Holder<Biome> knownBlockBiome(int blockX, int blockY, int blockZ) {
+		if (this.base != null) {
+			return this.base.knownBlockBiome(this.facing.worldBlockX(blockX, blockZ), blockY, this.facing.worldBlockZ(blockX, blockZ));
+		}
+		int dx = (blockX >> 4) - this.chunkX;
+		int dz = (blockZ >> 4) - this.chunkZ;
+		PalettedContainerRO<Holder<Biome>>[] sections = dx < -1 || dx > 1 || dz < -1 || dz > 1 ? null : this.biomes[(dx + 1) * 3 + dz + 1];
+		if (sections == null) {
+			return null;
+		}
+		int minY = this.minSectionY << 4;
+		int y = Math.clamp(blockY, minY, minY + (sections.length << 4) - 1);
+		PalettedContainerRO<Holder<Biome>> section = sections[(y >> 4) - this.minSectionY];
+		return section == null ? null : section.get(blockX & 15, y & 15, blockZ & 15);
+	}
+	*///?}
 
 	/** Whether the game had the neighbouring chunk at this offset when the snapshot was taken. */
 	public boolean hasBiomesAround(int dx, int dz) {

@@ -15,7 +15,11 @@ import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.render.TextureSetup;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.renderer.pipeline.RenderPipelines;
+//? if >=26.4 {
+/*import net.minecraft.client.renderer.texture.TextureHandle;
+*///?} else {
 import net.minecraft.client.renderer.texture.AbstractTexture;
+//?}
 import net.minecraft.resources.Identifier;
 import org.joml.Matrix3x2f;
 
@@ -30,7 +34,7 @@ final class StateCanvas implements MapCanvas {
 	@Override
 	public void quad(MapTexture texture, Sampling sampling, float[] corners, float[] uvs, int argb) {
 		this.graphics.guiRenderState.addGuiElement(QuadElement.of(
-			sampling == Sampling.TILE_AREA ? DioramaPipelines.TILE : net.minecraft.client.gui.GuiPipeline.TEXTURED,
+			sampling == Sampling.TILE_AREA ? DioramaPipelines.TILE_GUI : net.minecraft.client.gui.GuiPipeline.TEXTURED,
 			((StateTexture) texture).single(sampling),
 			new Matrix3x2f(this.graphics.pose()),
 			corners,
@@ -43,7 +47,7 @@ final class StateCanvas implements MapCanvas {
 	@Override
 	public void nightTile(MapTexture tile, Sampling sampling, MapTexture light, float[] corners, float[] uvs, int params) {
 		this.graphics.guiRenderState.addGuiElement(QuadElement.of(
-			DioramaPipelines.TILE_NIGHT,
+			DioramaPipelines.TILE_NIGHT_GUI,
 			StateTexture.pair((StateTexture) tile, sampling, (StateTexture) light, Sampling.TILE_SMOOTH),
 			new Matrix3x2f(this.graphics.pose()),
 			corners,
@@ -81,8 +85,14 @@ final class StateCanvas implements MapCanvas {
 	@Override
 	public void blits(Identifier texture, float[] xyz, float[] uvs, int[] colors, int quads) {
 		// Set up the way the GUI's own blit sets up a game texture.
+		//? if >=26.4 {
+		/*TextureHandle gameTexture = Minecraft.getInstance().getTextureManager().getTexture(texture);
+		TextureSetup textures = TextureSetup.singleTexture(gameTexture.textureView(), gameTexture.sampler());
+		*///?} else {
 		AbstractTexture gameTexture = Minecraft.getInstance().getTextureManager().getTexture(texture);
-		//? if >=1.21.11 {
+		//?}
+		//? if >=26.4 {
+		//?} else if >=1.21.11 {
 		TextureSetup textures = TextureSetup.singleTexture(gameTexture.getTextureView(), gameTexture.getSampler());
 		//?} else {
 		/*TextureSetup textures = TextureSetup.singleTexture(gameTexture.getTextureView());
@@ -111,7 +121,7 @@ final class StateCanvas implements MapCanvas {
 	@Override
 	public void fog(MapTexture mask, MapTexture noise, MapTexture detail, float[] corners, float[] uvs, int x, int y, int width, int height, int params) {
 		this.graphics.guiRenderState.addGuiElement(QuadElement.of(
-			DioramaPipelines.FOG,
+			DioramaPipelines.FOG_GUI,
 			StateTexture.triple((StateTexture) mask, Sampling.CLAMP_LINEAR, (StateTexture) noise, Sampling.REPEAT_LINEAR, (StateTexture) detail, Sampling.CLAMP_LINEAR),
 			new Matrix3x2f(this.graphics.pose()),
 			corners,

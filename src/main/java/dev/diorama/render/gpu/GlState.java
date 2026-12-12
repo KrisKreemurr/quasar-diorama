@@ -17,16 +17,44 @@ final class GlState {
 	private GlState() {
 	}
 
+	//? if >=26.4 {
+	/*// 26.4 keeps this state per device; its GL calls are no longer static. The raw OpenGL bake is
+	// optional (the Blaze3D bake is the default), so reach the OpenGL device's copy reflectively.
+	private static @org.jspecify.annotations.Nullable GlStateManager manager;
+
+	private static GlStateManager gl() {
+		if (manager == null) {
+			try {
+				Object device = com.mojang.blaze3d.systems.RenderSystem.getDevice();
+				java.lang.reflect.Field backend = device.getClass().getDeclaredField("backend");
+				backend.setAccessible(true);
+				Object gl = backend.get(device);
+				java.lang.reflect.Method stateManager = gl.getClass().getDeclaredMethod("stateManager");
+				stateManager.setAccessible(true);
+				manager = (GlStateManager) stateManager.invoke(gl);
+			} catch (ReflectiveOperationException | ClassCastException e) {
+				throw new IllegalStateException("The raw OpenGL bake needs the OpenGL backend", e);
+			}
+		}
+		return manager;
+	}
+	*///?} else {
+	// The calls are static; this only keeps one spelling of them for every version.
+	private static GlStateManager gl() {
+		return null;
+	}
+	//?}
+
 	static void bindFramebuffer(int target, int framebuffer) {
-		GlStateManager._glBindFramebuffer(target, framebuffer);
+		gl()._glBindFramebuffer(target, framebuffer);
 	}
 
 	static void activeTexture(int unit) {
-		GlStateManager._activeTexture(org.lwjgl.opengl.GL13C.GL_TEXTURE0 + unit);
+		gl()._activeTexture(org.lwjgl.opengl.GL13C.GL_TEXTURE0 + unit);
 	}
 
 	static void bindTexture(int texture) {
-		GlStateManager._bindTexture(texture);
+		gl()._bindTexture(texture);
 	}
 
 	static void blend(boolean on) {
@@ -34,74 +62,74 @@ final class GlState {
 		// Blending is kept per attachment; the bake draws to at most two.
 		for (int i = 0; i < 2; i++) {
 			if (on) {
-				GlStateManager._enableBlend(i);
+				gl()._enableBlend(i);
 			} else {
-				GlStateManager._disableBlend(i);
+				gl()._disableBlend(i);
 			}
 		}
 		//?} else {
 		/*if (on) {
-			GlStateManager._enableBlend();
+			gl()._enableBlend();
 		} else {
-			GlStateManager._disableBlend();
+			gl()._disableBlend();
 		}
 		*///?}
 	}
 
 	static void blendFuncSeparate(int srcColor, int dstColor, int srcAlpha, int dstAlpha) {
-		GlStateManager._blendFuncSeparate(srcColor, dstColor, srcAlpha, dstAlpha);
+		gl()._blendFuncSeparate(srcColor, dstColor, srcAlpha, dstAlpha);
 	}
 
 	static void depthTest(boolean on) {
 		if (on) {
-			GlStateManager._enableDepthTest();
+			gl()._enableDepthTest();
 		} else {
-			GlStateManager._disableDepthTest();
+			gl()._disableDepthTest();
 		}
 	}
 
 	static void depthFunc(int func) {
-		GlStateManager._depthFunc(func);
+		gl()._depthFunc(func);
 	}
 
 	static void depthMask(boolean write) {
-		GlStateManager._depthMask(write);
+		gl()._depthMask(write);
 	}
 
 	static void colorMaskAll() {
 		//? if >=26.1 {
-		GlStateManager._colorMask(15);
+		gl()._colorMask(15);
 		//?} else {
-		/*GlStateManager._colorMask(true, true, true, true);
+		/*gl()._colorMask(true, true, true, true);
 		*///?}
 	}
 
 	static void noCullNoScissor() {
-		GlStateManager._disableCull();
-		GlStateManager._disableScissorTest();
+		gl()._disableCull();
+		gl()._disableScissorTest();
 	}
 
 	static void cull(boolean on) {
 		if (on) {
-			GlStateManager._enableCull();
+			gl()._enableCull();
 		} else {
-			GlStateManager._disableCull();
+			gl()._disableCull();
 		}
 	}
 
 	static void scissor(boolean on) {
 		if (on) {
-			GlStateManager._enableScissorTest();
+			gl()._enableScissorTest();
 		} else {
-			GlStateManager._disableScissorTest();
+			gl()._disableScissorTest();
 		}
 	}
 
 	static void colorMask(boolean red, boolean green, boolean blue, boolean alpha) {
 		//? if >=26.1 {
-		GlStateManager._colorMask((red ? 1 : 0) | (green ? 2 : 0) | (blue ? 4 : 0) | (alpha ? 8 : 0));
+		gl()._colorMask((red ? 1 : 0) | (green ? 2 : 0) | (blue ? 4 : 0) | (alpha ? 8 : 0));
 		//?} else {
-		/*GlStateManager._colorMask(red, green, blue, alpha);
+		/*gl()._colorMask(red, green, blue, alpha);
 		*///?}
 	}
 
@@ -110,34 +138,54 @@ final class GlState {
 		//? if >=26.2 {
 		for (int i = 0; i < 2; i++) {
 			if (i == 0 ? first : second) {
-				GlStateManager._enableBlend(i);
+				gl()._enableBlend(i);
 			} else {
-				GlStateManager._disableBlend(i);
+				gl()._disableBlend(i);
 			}
 		}
 		//?} else {
 		/*if (first) {
-			GlStateManager._enableBlend();
+			gl()._enableBlend();
 		} else {
-			GlStateManager._disableBlend();
+			gl()._disableBlend();
 		}
 		*///?}
 	}
 
 	static void viewport(int width, int height) {
-		GlStateManager._viewport(0, 0, width, height);
+		//? if >=26.4 {
+		/*// Vanilla no longer keeps a copy of this one.
+		org.lwjgl.opengl.GL11C.glViewport(0, 0, width, height);
+		*///?} else {
+		gl()._viewport(0, 0, width, height);
+		//?}
 	}
 
 	static void viewportAt(int x, int y, int width, int height) {
-		GlStateManager._viewport(x, y, width, height);
+		//? if >=26.4 {
+		/*// Vanilla no longer keeps a copy of this one.
+		org.lwjgl.opengl.GL11C.glViewport(x, y, width, height);
+		*///?} else {
+		gl()._viewport(x, y, width, height);
+		//?}
 	}
 
 	static void useProgram(int program) {
-		GlStateManager._glUseProgram(program);
+		//? if >=26.4 {
+		/*// Vanilla no longer keeps a copy of this one.
+		org.lwjgl.opengl.GL20C.glUseProgram(program);
+		*///?} else {
+		gl()._glUseProgram(program);
+		//?}
 	}
 
 	static void bindVertexArray(int vao) {
-		GlStateManager._glBindVertexArray(vao);
+		//? if >=26.4 {
+		/*// Vanilla no longer keeps a copy of this one.
+		org.lwjgl.opengl.GL30C.glBindVertexArray(vao);
+		*///?} else {
+		gl()._glBindVertexArray(vao);
+		//?}
 	}
 
 	/** Before 1.21.5 vanilla's immediate-mode uploader remembers the last buffer it bound. */

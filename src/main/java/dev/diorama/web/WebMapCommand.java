@@ -22,7 +22,7 @@ public final class WebMapCommand {
 	public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
 		dispatcher.register(Commands.literal("diorama-web")
 			//? if >=1.21.11 {
-			.requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+			.requires(Commands.hasPermission(net.minecraft.commands.CommandPermissionLevels.LEVEL_GAMEMASTERS))
 			//?} else {
 			/*.requires(source -> source.hasPermission(2))
 			*///?}
@@ -46,14 +46,23 @@ public final class WebMapCommand {
 				.then(Commands.literal("marker")
 					.then(Commands.literal("add").then(Commands.argument("name", net.minecraft.commands.arguments.StringArgument.greedyString()).executes(WebMapCommand::addMarker)))
 					.then(Commands.literal("remove").then(Commands.argument("name", net.minecraft.commands.arguments.StringArgument.greedyString())
+						//? if >=26.4 {
+						/*// Lambda suggestions can't be sent to clients any more: a server-only provider says so.
+						.suggests(net.minecraft.commands.suggestions.SuggestionProviders.serverOnly((server, context, builder) -> {
+						*///?} else {
 						.suggests((context, builder) -> {
+						//?}
 							WebMap map = WebMap.get();
 							if (map != null) {
 								String typed = builder.getRemaining().toLowerCase(java.util.Locale.ROOT);
 								map.markers.all().stream().map(WebMarkers.Marker::name).filter(name -> name.toLowerCase(java.util.Locale.ROOT).startsWith(typed)).forEach(builder::suggest);
 							}
 							return builder.buildFuture();
+						//? if >=26.4 {
+						/*})).executes(WebMapCommand::removeMarker)))
+						*///?} else {
 						}).executes(WebMapCommand::removeMarker)))
+						//?}
 					.then(Commands.literal("list").executes(WebMapCommand::listMarkers))));
 	}
 

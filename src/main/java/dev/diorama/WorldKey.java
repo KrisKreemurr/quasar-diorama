@@ -304,7 +304,12 @@ public final class WorldKey {
 
 	/** The folder for a server's world before Diorama read level IDs. */
 	private static String seedKey(String address, ClientLevel level) {
+		//? if >=26.4 {
+		/*// The hashed seed no longer reaches the client, so a server that names no level shares one folder.
+		return address + "-world";
+		*///?} else {
 		return address + "-world-" + HexFormat.of().toHexDigits(((BiomeManagerAccessor) level.getBiomeManager()).diorama$biomeZoomSeed());
+		//?}
 	}
 
 	/**

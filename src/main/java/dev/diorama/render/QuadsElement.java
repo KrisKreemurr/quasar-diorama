@@ -14,7 +14,7 @@ import org.jspecify.annotations.Nullable;
 // quad, optional UVs. For the radar's icons (IconBatch); one element per icon piece made the GUI's
 // layering search through every earlier piece, and drew each piece on its own.
 public record QuadsElement(
-	RenderPipeline pipeline,
+	net.minecraft.client.gui.GuiPipeline pipeline,
 	TextureSetup textureSetup,
 	float[] xyz,
 	float @Nullable [] uvs,
@@ -24,7 +24,7 @@ public record QuadsElement(
 	@Nullable ScreenRectangle bounds
 ) implements GuiElementRenderState {
 	public static QuadsElement of(
-		RenderPipeline pipeline, TextureSetup textures, float[] xyz, float @Nullable [] uvs, int[] colors, int quads, @Nullable ScreenRectangle scissor
+		net.minecraft.client.gui.GuiPipeline pipeline, TextureSetup textures, float[] xyz, float @Nullable [] uvs, int[] colors, int quads, @Nullable ScreenRectangle scissor
 	) {
 		float minX = Float.MAX_VALUE;
 		float minY = Float.MAX_VALUE;

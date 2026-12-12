@@ -1,5 +1,6 @@
 package dev.diorama.waypoint;
 
+import dev.diorama.Shown;
 import com.mojang.blaze3d.platform.InputConstants;
 import dev.diorama.DioramaClient;
 import dev.diorama.MapSession;
@@ -710,7 +711,7 @@ public final class WaypointListScreen extends Screen {
 	/** The direction button's caret, drawn over the button as {@code MapScreen} draws its slice buttons'. */
 	private void drawSortCaret(GuiGraphicsExtractor graphics) {
 		Button button = this.sortDirection;
-		if (button == null || !button.visible) {
+		if (button == null || !Shown.of(button)) {
 			return;
 		}
 		int cx = button.getX() + button.getWidth() / 2;
@@ -913,7 +914,7 @@ public final class WaypointListScreen extends Screen {
 	}
 
 	private static void show(Button button, boolean shown) {
-		button.visible = shown;
+		Shown.set(button, shown);
 		button.active = shown;
 	}
 

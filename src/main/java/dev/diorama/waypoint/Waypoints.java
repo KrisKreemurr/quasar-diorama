@@ -89,14 +89,40 @@ public final class Waypoints {
 		if (connection == null || !Settings.get().teleportCommand.equals(Settings.DEFAULT_TELEPORT_COMMAND) || !canTeleport()) {
 			return false;
 		}
-		var execute = connection.getCommands().getRoot().getChild("execute");
-		return execute != null && execute.getChild("in") != null
+		return hasCommand(connection, "execute", "in")
 			&& connection.levels().stream().anyMatch(level -> level.identifier().toString().equals(dimension));
 	}
 
 	private static boolean mayUse(String command) {
 		var connection = Minecraft.getInstance().getConnection();
-		return connection != null && connection.getCommands().getRoot().getChild(command.split(" ", 2)[0]) != null;
+		return connection != null && hasCommand(connection, command.split(" ", 2)[0]);
+	}
+
+	/** Whether the command tree the server sent has this path of literals, as far as the player may use them. */
+	private static boolean hasCommand(net.minecraft.client.multiplayer.ClientPacketListener connection, String... path) {
+		//? if >=26.4 {
+		/*// The tree is kept for suggestions now and isn't handed out; parse the path against it.
+		var nodes = connection.commandSuggestions().parse(String.join(" ", path), connection.getSuggestionsProvider())
+			.parseResults().getContext().getNodes();
+		if (nodes.size() < path.length) {
+			return false;
+		}
+		for (int i = 0; i < path.length; i++) {
+			if (!nodes.get(i).getNode().getName().equals(path[i])) {
+				return false;
+			}
+		}
+		return true;
+		*///?} else {
+		com.mojang.brigadier.tree.CommandNode<?> node = connection.getCommands().getRoot();
+		for (String literal : path) {
+			node = node.getChild(literal);
+			if (node == null) {
+				return false;
+			}
+		}
+		return true;
+		//?}
 	}
 
 	/** Sends the player's teleport command, {@code /tp} unless they changed it, to a block position in a dimension. */

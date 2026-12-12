@@ -235,7 +235,7 @@ public final class MapsScreen extends Screen {
 	}
 
 	private static void show(Button button, boolean shown) {
-		button.visible = shown;
+		Shown.set(button, shown);
 		button.active = shown;
 	}
 

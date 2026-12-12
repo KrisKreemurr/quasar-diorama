@@ -52,6 +52,13 @@ public final class DioramaPipelines {
 	/*public static final RenderPipeline TILE_NIGHT = mapPipeline("tile_night", 2);
 	*///?}
 
+	//? if >=26.4 {
+	/*// GUI draws name a GuiPipeline: one each, made once, so each keeps one sort key.
+	public static final net.minecraft.client.gui.GuiPipeline TILE_GUI = net.minecraft.client.gui.GuiPipeline.of(() -> TILE);
+	public static final net.minecraft.client.gui.GuiPipeline TILE_NIGHT_GUI = net.minecraft.client.gui.GuiPipeline.of(() -> TILE_NIGHT);
+	public static final net.minecraft.client.gui.GuiPipeline FOG_GUI = net.minecraft.client.gui.GuiPipeline.of(() -> FOG);
+	*///?}
+
 	/**
 	 * One of the map's own shaders, with the fog's vertex shader. Each version builds it like its
 	 * own vanilla GUI_TEXTURED_SNIPPET, with the globals added.

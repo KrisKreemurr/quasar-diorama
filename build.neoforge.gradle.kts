@@ -58,6 +58,11 @@ neoForge {
 			client()
 			loadedMods = listOf(mods["diorama"])
 		}
+		// Quasar MC: a dedicated server, to catch registry/command/mixin crashes without a GPU.
+		register("server") {
+			server()
+			loadedMods = listOf(mods["diorama"])
+		}
 		// ./gradlew :1.21.1-neoforge:runClientGameTest, like the Fabric versions' task.
 		register("clientGameTest") {
 			client()

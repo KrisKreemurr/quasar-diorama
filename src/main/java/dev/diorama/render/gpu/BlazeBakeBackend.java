@@ -113,7 +113,10 @@ final class BlazeBakeBackend implements BakeBackend {
 
 	/** Whether the pipeline compiled; compiles it the first time. */
 	private static boolean ready(RenderPipeline pipeline) {
-		//? if >=26.3 {
+		//? if >=26.4 {
+		/*// Pipelines compile per render pass layout, so against the pass that uses them.
+		return true;
+		*///?} else if >=26.3 {
 		return RenderSystem.getCompiledPipelineNullable(pipeline) != null;
 		//?} else {
 		/*return RenderSystem.getDevice().precompilePipeline(pipeline).isValid();
@@ -121,11 +124,24 @@ final class BlazeBakeBackend implements BakeBackend {
 	}
 
 	private static void use(RenderPass pass, RenderPipeline pipeline) {
-		//? if >=26.3 {
+		//? if >=26.4 {
+		/*pass.setPipeline(RenderSystem.getCompiledPipeline(pipeline, pass.activeSubpass()));
+		*///?} else if >=26.3 {
 		pass.setPipeline(RenderSystem.getCompiledPipeline(pipeline));
 		//?} else {
 		/*pass.setPipeline(pipeline);
 		*///?}
+	}
+
+	/** Copies a texture into a buffer, then runs {@code then} once the GPU has done the copy. */
+	private static void copyThen(CommandEncoder encoder, GpuTexture source, GpuBuffer target, Runnable then) {
+		//? if >=26.4 {
+		/*// The copy no longer takes a callback: a fenced task runs once the GPU has caught up, in order.
+		encoder.copyTextureToBuffer(source, target, 0L, 0);
+		RenderSystem.queueFencedTask(then);
+		*///?} else {
+		encoder.copyTextureToBuffer(source, target, 0L, then, 0);
+		//?}
 	}
 
 	/** A pass over several targets of one size. */
@@ -153,7 +169,29 @@ final class BlazeBakeBackend implements BakeBackend {
 		}
 
 		RenderPass open(CommandEncoder encoder, int size) {
-			//? if >=26.3 {
+			//? if >=26.4 {
+			/*java.util.List<GpuTextureView> views = new java.util.ArrayList<>(this.colors);
+			if (this.depth != null) {
+				views.add(this.depth);
+			}
+			RenderPassDescriptor.Builder d = RenderPassDescriptor.builder(this.label, Layouts.of(views));
+			for (int i = 0; i < this.colors.size(); i++) {
+				Optional<org.joml.Vector4fc> clear = this.clears.get(i);
+				if (clear.isPresent()) {
+					d.withAttachment(this.colors.get(i), clear.get());
+				} else {
+					d.withAttachment(this.colors.get(i));
+				}
+			}
+			if (this.depth != null) {
+				if (this.depthClear.isPresent()) {
+					d.withAttachment(this.depth, (float) this.depthClear.getAsDouble());
+				} else {
+					d.withAttachment(this.depth);
+				}
+			}
+			return encoder.createRenderPass(d.build());
+			*///?} else if >=26.3 {
 			RenderPassDescriptor.Builder d = RenderPassDescriptor.builder(this.label);
 			for (int i = 0; i < this.colors.size(); i++) {
 				d.withColorAttachment(this.colors.get(i), this.clears.get(i));
@@ -176,7 +214,12 @@ final class BlazeBakeBackend implements BakeBackend {
 	}
 
 	private static ColorTargetState target(GpuFormat format) {
+		//? if >=26.4 {
+		/*// The format belongs to the render pass layout now.
+		return new ColorTargetState(Optional.empty(), ColorTargetState.WRITE_ALL);
+		*///?} else {
 		return new ColorTargetState(Optional.empty(), format, ColorTargetState.WRITE_ALL);
+		//?}
 	}
 
 	// Not registered: compiled the first time they're used, so a broken shader only sends tiles back to the tracer.
@@ -203,7 +246,10 @@ final class BlazeBakeBackend implements BakeBackend {
 		.withBindGroupLayout(SKY)
 		.withColorTargetState(new ColorTargetState(
 			Optional.of(new BlendFunction(BlendFactor.DST_ALPHA, BlendFactor.ONE, BlendFactor.ZERO, BlendFactor.ONE_MINUS_SRC_ALPHA)),
-			GpuFormat.RGBA16_FLOAT, ColorTargetState.WRITE_ALL
+			//? if <26.4 {
+			GpuFormat.RGBA16_FLOAT,
+			//?}
+			ColorTargetState.WRITE_ALL
 		))
 		.withDepthStencilState(new DepthStencilState(CompareOp.GREATER_THAN_OR_EQUAL, false))
 		.build();
@@ -302,7 +348,11 @@ final class BlazeBakeBackend implements BakeBackend {
 			long waterBytes = (long) job.waterCount * FACE_BYTES;
 
 			if (job.voxels != null && faceBuffer != null && skyFaces > 0) {
+				//? if >=26.4 {
+				/*try (RenderPass pass = encoder.createRenderPass(() -> "Diorama bake sky", Layouts.of(t.skyView), t.skyView, Optional.empty())) {
+				*///?} else {
 				try (RenderPass pass = encoder.createRenderPass(() -> "Diorama bake sky", t.skyView, Optional.empty())) {
+				//?}
 					use(pass, SKY_PASS);
 					pass.setUniform("DioramaBake", t.ubo);
 					bind(pass, "Voxels", t.voxelsView, t.voxelSampler);
@@ -367,7 +417,11 @@ final class BlazeBakeBackend implements BakeBackend {
 				}
 			}
 			try (RenderPass pass = encoder.createRenderPass(
-				() -> "Diorama bake water", t.waterColorView, Optional.of(CLEAR), t.waterDepthView, OptionalDouble.of(0.0)
+				() -> "Diorama bake water",
+				//? if >=26.4 {
+				/*Layouts.of(t.waterColorView, t.waterDepthView),
+				*///?}
+				t.waterColorView, Optional.of(CLEAR), t.waterDepthView, OptionalDouble.of(0.0)
 			)) {
 				if (faceBuffer != null && job.waterCount > 0) {
 					use(pass, WATER);
@@ -411,7 +465,7 @@ final class BlazeBakeBackend implements BakeBackend {
 			long[] recorded = new long[1];
 			job.pending();
 			if (infoReadback != null) {
-				encoder.copyTextureToBuffer(t.outputInfo, infoReadback, 0L, () -> {
+				copyThen(encoder, t.outputInfo, infoReadback, () -> {
 					try (GpuBufferSlice.MappedView view = infoReadback.map(true, false)) {
 						byte[] both = new byte[size * size * 2];
 						view.data().get(both);
@@ -422,9 +476,9 @@ final class BlazeBakeBackend implements BakeBackend {
 					} finally {
 						infoReadback.close();
 					}
-				}, 0);
+				});
 			}
-			encoder.copyTextureToBuffer(t.output, readback, 0L, () -> {
+			copyThen(encoder, t.output, readback, () -> {
 				try {
 					if (wantsInfo && info[0] == null || wantsLight && info[1] == null) {
 						// Overlays or light were asked for and didn't come back: let the tracer bake it.
@@ -442,7 +496,7 @@ final class BlazeBakeBackend implements BakeBackend {
 				} finally {
 					readback.close();
 				}
-			}, 0);
+			});
 			// After the copies, so both clocks count them.
 			encoder.writeTimestamp(t.timestamps, slot + 1);
 			recorded[0] = System.nanoTime() - start;
@@ -481,7 +535,10 @@ final class BlazeBakeBackend implements BakeBackend {
 	 */
 	private static GpuSampler integerSampler(GpuDevice device) {
 		GpuSampler sampler = device.createSampler(AddressMode.CLAMP_TO_EDGE, AddressMode.CLAMP_TO_EDGE, FilterMode.NEAREST, FilterMode.NEAREST, 1, OptionalDouble.empty());
-		//? if >=26.3 {
+		//? if >=26.4 {
+		/*// GlSampler isn't public any more; this OpenGL-only fix-up is skipped (Quasar MC runs on Vulkan).
+		int gl = 0;
+		*///?} else if >=26.3 {
 		int gl = sampler instanceof com.mojang.renderpearl.backend.opengl.GlSampler glSampler ? glSampler.getId() : 0;
 		//?} else {
 		/*int gl = sampler instanceof com.mojang.blaze3d.opengl.GlSampler glSampler ? glSampler.getId() : 0;

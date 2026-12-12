@@ -1,5 +1,6 @@
 package dev.diorama.drawing;
 
+import dev.diorama.Shown;
 import com.mojang.blaze3d.platform.InputConstants;
 import dev.diorama.render.MapViewport;
 import dev.diorama.render.gpu.MapCanvas;
@@ -190,18 +191,18 @@ public final class DrawMode {
 
 	private void showWidgets() {
 		for (Button button : this.toolButtons) {
-			button.visible = this.active;
+			Shown.set(button, this.active);
 		}
 		for (AbstractWidget widget : new AbstractWidget[] {this.colourButton, this.undoButton, this.doneButton}) {
 			if (widget != null) {
-				widget.visible = this.active;
+				Shown.set(widget, this.active);
 			}
 		}
 		if (this.undoButton != null) {
 			this.undoButton.active = !this.undo.isEmpty();
 		}
 		if (this.noteBox != null) {
-			this.noteBox.visible = this.active && this.notePoint != null;
+			Shown.set(this.noteBox, this.active && this.notePoint != null);
 		}
 	}
 
@@ -269,7 +270,7 @@ public final class DrawMode {
 		this.erasedNow = null;
 		if (this.noteBox != null) {
 			this.noteBox.setValue("");
-			this.noteBox.visible = false;
+			Shown.set(this.noteBox, false);
 			if (this.notePoint != null) {
 				// Keys go back to the map.
 				this.focus.accept(null);
@@ -297,7 +298,7 @@ public final class DrawMode {
 			}
 		}
 		for (AbstractWidget widget : new AbstractWidget[] {this.colourButton, this.undoButton, this.doneButton, this.noteBox}) {
-			if (widget != null && widget.visible && on(widget, x, y)) {
+			if (widget != null && Shown.of(widget) && on(widget, x, y)) {
 				return true;
 			}
 		}
@@ -469,7 +470,7 @@ public final class DrawMode {
 			int screenWidth = Minecraft.getInstance().getWindow().getGuiScaledWidth();
 			this.noteBox.setX((int) Math.max(2, Math.min(screenWidth - this.noteBox.getWidth() - 2, Math.round(x - this.noteBox.getWidth() / 2.0))));
 			this.noteBox.setY((int) Math.round(y - BUTTON / 2.0));
-			this.noteBox.visible = true;
+			Shown.set(this.noteBox, true);
 			this.focus.accept(this.noteBox);
 			return true;
 		}

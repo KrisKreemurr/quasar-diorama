@@ -429,7 +429,15 @@ public final class XaeroImport {
 	/** The colour Xaero's draws for one of its colour indices. */
 	static int color(int index) {
 		int clamped = Math.max(0, Math.min(15 + EXTRA_COLORS.length, index));
-		return clamped < 16 ? WaypointShare.chatColor(clamped) : EXTRA_COLORS[clamped - 16].getTextColor();
+		if (clamped < 16) {
+			return WaypointShare.chatColor(clamped);
+		}
+		//? if >=26.4 {
+		/*// The dye's sign-text colour moved to the sign renderer, with alpha.
+		return net.minecraft.client.renderer.blockentity.AbstractSignRenderer.BRIGHT_TEXT_COLORS.pick(EXTRA_COLORS[clamped - 16]) & 0xFFFFFF;
+		*///?} else {
+		return EXTRA_COLORS[clamped - 16].getTextColor();
+		//?}
 	}
 
 	/**

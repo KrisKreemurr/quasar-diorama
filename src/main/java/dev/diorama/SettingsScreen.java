@@ -262,7 +262,15 @@ public final class SettingsScreen extends Screen {
 
 		// Vanilla's tab bar, over the settings side instead of the whole screen. It's drawn by hand
 		// (extractRenderState), clipped to the side: its separator line runs on past the last tab.
-		//? if >=26.2 {
+		//? if >=26.4 {
+		/*// Tabs no longer carry their titles; the bar's buttons do.
+		MenuTabBar.Builder tabBuilder = MenuTabBar.builder(this.tabManager, this.side);
+		for (Tab tab : all) {
+			tabBuilder.addTab(tab instanceof SettingsTab settings ? settings.label : ((AddonsTab) tab).label, tab);
+		}
+		MenuTabBar bar = tabBuilder.build();
+		bar.arrangeElements(this.side);
+		*///?} else if >=26.2 {
 		MenuTabBar bar = MenuTabBar.builder(this.tabManager, this.side).addTabs(all).build();
 		bar.arrangeElements(this.side);
 		//?} else if >=26.1 {
@@ -342,6 +350,8 @@ public final class SettingsScreen extends Screen {
 
 	/** The settings in one tab: checkboxes two to a row, then buttons and sliders the full width, or two to a row. */
 	private final class SettingsTab extends GridLayoutTab {
+		/** The tab's title, which the tab bar shows. */
+		final Component label;
 		private final List<AbstractWidget> checkboxes = new ArrayList<>();
 		private final List<AbstractWidget> wide = new ArrayList<>();
 		/** Wide widgets that share a row with the one after them. */
@@ -357,7 +367,10 @@ public final class SettingsScreen extends Screen {
 		private @Nullable ScreenRectangle area;
 
 		SettingsTab(String key) {
+			//? if <26.4 {
 			super(Component.translatable(key));
+			//?}
+			this.label = Component.translatable(key);
 		}
 
 		void toggle(String key, BooleanSupplier get, Consumer<Boolean> set) {
@@ -468,7 +481,7 @@ public final class SettingsScreen extends Screen {
 				note = Component.translatable("diorama.settings.addons.minimap_hidden_any");
 			}
 			this.addonNote.setMessage(note.copy().withStyle(net.minecraft.ChatFormatting.GRAY));
-			this.addonNote.visible = HudHides.minimapHidden();
+			Shown.set(this.addonNote, HudHides.minimapHidden());
 		}
 
 		@Override
@@ -486,7 +499,7 @@ public final class SettingsScreen extends Screen {
 			int rows = this.wide.size() - this.pairedWithNext.size() - this.tripled.size() * 2 - this.headings.size();
 			int checkRows = (this.checkboxes.size() + 1) / 2;
 			// The addon line takes no room while it isn't shown.
-			int headings = this.headings.size() - (this.addonNote != null && !this.addonNote.visible ? 1 : 0);
+			int headings = this.headings.size() - (this.addonNote != null && !Shown.of(this.addonNote) ? 1 : 0);
 			// On a small window, closer together rather than into the buttons below.
 			boolean tight = 22 + checkRows * 22 + rows * 24 + headings * HEADING > area.height();
 			int rowStep = tight ? 22 : 24;
@@ -500,7 +513,7 @@ public final class SettingsScreen extends Screen {
 			for (int i = 0; i < this.wide.size(); i++) {
 				AbstractWidget widget = this.wide.get(i);
 				if (this.headings.contains(widget)) {
-					if (!widget.visible) {
+					if (!Shown.of(widget)) {
 						continue;
 					}
 					widget.setPosition(left, y);
@@ -542,6 +555,8 @@ public final class SettingsScreen extends Screen {
 	 * the player is on keeps the focus.
 	 */
 	private final class AddonsTab extends GridLayoutTab {
+		/** The tab's title, which the tab bar shows. */
+		final Component label;
 		/** Between the checkbox and the line under it, and under that line. */
 		private static final int GAP = 2;
 		private final MultiLineTextWidget about;
@@ -552,7 +567,10 @@ public final class SettingsScreen extends Screen {
 		private @Nullable ScreenRectangle area;
 
 		AddonsTab(List<Addons.Listed> addons) {
+			//? if <26.4 {
 			super(Component.translatable("diorama.settings.addons"));
+			//?}
+			this.label = Component.translatable("diorama.settings.addons");
 			net.minecraft.client.gui.Font font = SettingsScreen.this.font;
 			this.about = new MultiLineTextWidget(Component.translatable("diorama.settings.addons.about").withStyle(net.minecraft.ChatFormatting.GRAY), font);
 			this.about.setMaxWidth(CONTENT);
@@ -646,16 +664,16 @@ public final class SettingsScreen extends Screen {
 				boolean shown = slot >= 0 && slot < perPage;
 				Checkbox tick = this.ticks.get(i);
 				StringWidget state = this.states.get(i);
-				tick.visible = shown;
-				state.visible = shown;
+				Shown.set(tick, shown);
+				Shown.set(state, shown);
 				int rowY = y + Math.max(0, Math.min(perPage - 1, slot)) * row;
 				tick.setPosition(left, rowY);
 				// Under the name, where the checkbox's label starts: 4 past the box, which is as high as the checkbox.
 				state.setPosition(left + tickHeight + 4, rowY + tickHeight + GAP);
 				state.setWidth(Math.min(content - tickHeight - 4, SettingsScreen.this.font.width(state.getMessage())));
 			}
-			this.back.visible = pages > 1;
-			this.next.visible = pages > 1;
+			Shown.set(this.back, pages > 1);
+			Shown.set(this.next, pages > 1);
 			this.back.active = page > 0;
 			this.next.active = page < pages - 1;
 			this.back.setPosition(left, y + perPage * row);

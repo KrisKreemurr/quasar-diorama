@@ -237,16 +237,16 @@ public final class MapScreen extends Screen {
 			}
 			this.minecraft.gui.setScreen(maps);
 		}).size(64, BAR).build());
-		this.mapsButton.visible = settings.mapMapsButton;
+		Shown.set(this.mapsButton, settings.mapMapsButton);
 		this.mapsButton.active = Maps.get() != null;
 		this.waypointsButton = this.addRenderableWidget(Button.builder(Component.translatable("diorama.map.waypoints"), b -> this.openWaypoints()).size(64, BAR).build());
-		this.waypointsButton.visible = settings.mapWaypointsButton;
+		Shown.set(this.waypointsButton, settings.mapWaypointsButton);
 		this.settingsButton = this.addRenderableWidget(Button.builder(Component.translatable("diorama.settings.button"), b ->
 			this.minecraft.gui.setScreen(new SettingsScreen(this))).size(64, BAR).build());
-		this.settingsButton.visible = settings.mapSettingsButton;
+		Shown.set(this.settingsButton, settings.mapSettingsButton);
 		int right = this.width;
 		for (Button button : List.of(this.settingsButton, this.waypointsButton, this.mapsButton)) {
-			if (button.visible) {
+			if (Shown.of(button)) {
 				right -= button.getWidth();
 				button.setPosition(right, 0);
 				right -= 2;
@@ -440,22 +440,22 @@ public final class MapScreen extends Screen {
 		// The sky view is exported from what's saved, a cave slice from the chunks the map holds; not
 		// while drawing on it.
 		MapSession session = MapSession.get();
-		this.export.visible = !this.draw.active() && this.otherDimension == null && session != null && (caves || session.map().savedMap() != null);
+		Shown.set(this.export, !this.draw.active() && this.otherDimension == null && session != null && (caves || session.map().savedMap() != null));
 		this.export.setPosition(x, y - 48);
 		this.zoomIn.setPosition(x, y);
 		this.zoomOut.setPosition(x, y + 22);
 		this.recenter.setPosition(x, y + 48);
 		this.facingButton.setPosition(x - 22, y + 48);
 		// The draw tools can reach down this far on a short window, and turning moves what's being drawn on.
-		this.facingButton.visible = !this.draw.active();
+		Shown.set(this.facingButton, !this.draw.active());
 		// Nothing to switch to until a second dimension has a map. Not while drawing, where the draw
 		// tools can reach down this far on a short window.
-		this.dimensionButton.visible = this.severalDimensions && Settings.get().mapDimensionButton && !this.draw.active();
+		Shown.set(this.dimensionButton, this.severalDimensions && Settings.get().mapDimensionButton && !this.draw.active());
 		this.dimensionButton.setPosition(DIMENSION_BUTTON_X, y + 48);
 		this.zoomIn.active = this.zoom < MAX_ZOOM;
 		this.zoomOut.active = this.zoom > this.minZoom();
-		this.sliceUp.visible = caves;
-		this.sliceDown.visible = caves;
+		Shown.set(this.sliceUp, caves);
+		Shown.set(this.sliceDown, caves);
 		ClientLevel level = this.minecraft.level;
 		if (caves && level != null) {
 			this.sliceUp.active = this.layer < level.getMaxY() + 1;
@@ -617,10 +617,10 @@ public final class MapScreen extends Screen {
 			DrawMode.outline(graphics, this.drawButton.getX(), this.drawButton.getY(), 20, 20, 0xFFFFFFFF);
 		}
 		this.draw.drawControls(graphics);
-		if (this.export.visible) {
+		if (Shown.of(this.export)) {
 			DrawMode.icon(graphics, PICTURE, this.export.getX(), this.export.getY(), 0xFFFFFFFF);
 		}
-		if (this.dimensionButton.visible) {
+		if (Shown.of(this.dimensionButton)) {
 			this.drawDimensionIcon(graphics);
 		}
 		if (caves) {
@@ -707,7 +707,7 @@ public final class MapScreen extends Screen {
 	private int buttonsStart() {
 		int start = this.width;
 		for (Button button : List.of(this.mapsButton, this.waypointsButton, this.settingsButton)) {
-			if (button.visible) {
+			if (Shown.of(button)) {
 				start = Math.min(start, button.getX());
 			}
 		}
@@ -822,7 +822,11 @@ public final class MapScreen extends Screen {
 					// The tab already shown, clicked: a pick too, so the map stops following.
 					this.layerPicked = true;
 				}
+				//? if >=26.4 {
+				/*this.minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F, 0.25F));
+				*///?} else {
 				this.minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
+				//?}
 				widgetTook = true;
 			} else if (this.layer != TileKey.SURFACE && this.minecraft.level != null && this.gauge.contains(x, y)) {
 				this.menu = null;
@@ -1350,9 +1354,9 @@ public final class MapScreen extends Screen {
 			view.zoom(), view.layer());
 		List<WaypointOverlay.Pin> pins = WaypointOverlay.layout(clear, waypoints, true);
 		// The column of buttons, and the facing button left of recenter.
-		int bx0 = (this.facingButton.visible ? this.facingButton.getX() : this.zoomIn.getX()) - 2;
+		int bx0 = (Shown.of(this.facingButton) ? this.facingButton.getX() : this.zoomIn.getX()) - 2;
 		// From the export (or draw) button down to recenter.
-		int by0 = (this.export.visible ? this.export.getY() : this.drawButton.getY()) - 2;
+		int by0 = (Shown.of(this.export) ? this.export.getY() : this.drawButton.getY()) - 2;
 		int bx1 = this.zoomIn.getX() + this.zoomIn.getWidth() + 2;
 		int by1 = this.recenter.getY() + this.recenter.getHeight() + 2;
 		int dx1 = this.dimensionButton.getX() + this.dimensionButton.getWidth() + 2;
@@ -1370,7 +1374,7 @@ public final class MapScreen extends Screen {
 					? new WaypointOverlay.Pin(pin.waypoint(), pin.x(), by0 - r, pin.size(), pin.scale(), true)
 					: new WaypointOverlay.Pin(pin.waypoint(), bx0 - rx, pin.y(), pin.size(), pin.scale(), true);
 			}
-			if (this.dimensionButton.visible && pin.clamped() && pin.x() - rx < dx1 && pin.y() + r > dy0) {
+			if (Shown.of(this.dimensionButton) && pin.clamped() && pin.x() - rx < dx1 && pin.y() + r > dy0) {
 				// And behind the dimension button, above it or right.
 				float up = pin.y() + r - dy0;
 				float across = dx1 - (pin.x() - rx);
@@ -1550,7 +1554,7 @@ public final class MapScreen extends Screen {
 
 	/** Whether a point is on a widget that's shown; unlike isMouseOver, also when it's inactive. */
 	private static boolean on(AbstractWidget widget, double x, double y) {
-		return widget.visible && x >= widget.getX() && x < widget.getX() + widget.getWidth() && y >= widget.getY() && y < widget.getY() + widget.getHeight();
+		return Shown.of(widget) && x >= widget.getX() && x < widget.getX() + widget.getWidth() && y >= widget.getY() && y < widget.getY() + widget.getHeight();
 	}
 
 	/** A control's tooltip and where the control is. */
