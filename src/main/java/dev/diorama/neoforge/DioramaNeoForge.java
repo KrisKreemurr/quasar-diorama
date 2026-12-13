@@ -138,6 +138,7 @@ public final class DioramaNeoForge {
 		// drops because it names a player you blocked (with "Hide Matched Names" on).
 		NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, true, ClientChatReceivedEvent.System.class, event -> ServerRules.onServerMessage(event.getMessage()));
 		NeoForge.EVENT_BUS.addListener(RegisterClientCommandsEvent.class, event -> WaypointShare.register(event.getDispatcher()));
+		NeoForge.EVENT_BUS.addListener(RegisterClientCommandsEvent.class, event -> dev.diorama.MinimapCommand.register(event.getDispatcher()));
 		NeoForge.EVENT_BUS.addListener(ClientPlayerNetworkEvent.LoggingOut.class, event -> {
 			ServerRules.onDisconnect();
 			WaypointStore.onLeave();
