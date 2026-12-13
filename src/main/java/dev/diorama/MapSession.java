@@ -234,7 +234,9 @@ public final class MapSession {
 			session.map.colorsChanged();
 			// Snapshots hold biome tints from the old colormaps. Retake every loaded chunk;
 			// chunks no longer loaded keep their old tints until you come back.
-			session.resnapshotLoaded();
+			if (recording()) {
+				session.resnapshotLoaded();
+			}
 		}
 		session.tickSession(mc);
 	}
@@ -281,7 +283,19 @@ public final class MapSession {
 		return camera != null ? camera : mc.player;
 	}
 
+	/**
+	 * Quasar MC: whether the map records what's around you at all (new chunks, block changes, the sweep for missed
+	 * chunks, filling in from the save). Off, places you pass stay blank. For now this follows the minimap switch
+	 * ({@code /minimap}, the key); once the GPS item exists it becomes "a GPS is in your inventory".
+	 */
+	public static boolean recording() {
+		return Settings.get().minimap;
+	}
+
 	public static void chunkLoaded(ClientLevel level, LevelChunk chunk) {
+		if (!recording()) {
+			return;
+		}
 		// Immersive Portals keeps the levels seen through its portals loaded too, and their chunks
 		// arrive while the client is briefly switched to them. The map follows the player's level.
 		LocalPlayer player = Minecraft.getInstance().player;
@@ -330,7 +344,7 @@ public final class MapSession {
 	}
 
 	public static void blockChanged(ClientLevel level, BlockPos pos, BlockState oldState, BlockState newState) {
-		if (current == null || current.level != level) {
+		if (current == null || current.level != level || !recording()) {
 			return;
 		}
 		BlockLooks looks = BlockLooks.get();
@@ -555,7 +569,7 @@ public final class MapSession {
 	 * a map remembers, which every map needs, but only as far as it remembers without the setting.
 	 */
 	private void updateSavedChunks(Minecraft mc) {
-		boolean fill = Settings.get().mapSavedChunks && this.mainMap;
+		boolean fill = Settings.get().mapSavedChunks && this.mainMap && recording();
 		boolean singleplayer = mc.getSingleplayerServer() != null;
 		if (this.relight == null) {
 			this.relight = singleplayer && SavedChunkImport.needsRelight(this.map, this.level);
@@ -594,7 +608,10 @@ public final class MapSession {
 		this.updateSavedChunks(mc);
 		Entity viewer = viewer();
 		if (viewer != null && this.ticks++ % 40 == 0) {
-			this.sweepLoadedChunks(viewer);
+			// Also picks up what loaded while recording was off, as soon as it's back on.
+			if (recording()) {
+				this.sweepLoadedChunks(viewer);
+			}
 			// One further than the sweep looks, so a chunk at the edge isn't packed and taken again.
 			this.map.packFar(viewer.blockPosition().getX() >> 4, viewer.blockPosition().getZ() >> 4, mc.options.renderDistance().get() + 3);
 		}

@@ -87,7 +87,7 @@
 	"key.diorama.settings": "Map settings",
 	"key.diorama.toggle_minimap": "Show or hide minimap",
 	"diorama.minimap.shown": "Minimap shown",
-	"diorama.minimap.hidden": "Minimap hidden (/minimap on to show it again)",
+	"diorama.minimap.hidden": "Minimap hidden; the map stops recording (/minimap on to turn both back on)",
 	"key.diorama.enlarge_minimap": "Enlarge minimap",
 	"key.diorama.toggle_dimension": "Toggle map dimension",
 	"key.diorama.toggle_waypoints_world": "Show or hide waypoints in the world",

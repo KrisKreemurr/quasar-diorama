@@ -8,7 +8,7 @@ import net.minecraft.network.chat.Component;
 /**
  * Quasar MC: {@code /minimap on|off} (bare {@code /minimap} toggles), the same switch as the "Show or hide minimap"
  * key (Xaero's Minimap only has the key; a command is handy for players who left the key unbound). Off, the minimap
- * isn't drawn at all, so it costs no frame time.
+ * isn't drawn and the map stops recording ({@link MapSession#recording()}): no frame time, no background mapping.
  */
 public final class MinimapCommand {
 	private MinimapCommand() {}
